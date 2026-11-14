@@ -1,0 +1,40 @@
+[project]
+name = "skewtape"
+# The version lives in src/skewtape/version.py alone (hatch reads it), so the
+# release's one edit there moves the package and the User-Agent together and
+# uv.lock, which records no version for a dynamic project, stays valid.
+dynamic = ["version"]
+description = "Skewtape API client: prediction-market data across venues in one schema, with matched events."
+readme = "README.md"
+# The floor is the generated client's: openapi-python-client writes
+# typing.Self, which arrived in 3.11 (3.10 reached its end of life in October
+# 2026 in any case). make sdk-test runs the suite on 3.11.
+requires-python = ">=3.11"
+# TODO(decision): the SDK licence is Olivier's call (ADR-0015 costs it at zero;
+# MIT or Apache-2.0 are the usual choices for a client library).
+dependencies = [
+  "httpx>=0.27,<1",
+  "attrs>=23.1",
+]
+
+[project.urls]
+Documentation = "https://docs.skewtape.com"
+Source = "https://github.com/skewtape/skewtape-python"
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/skewtape/version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/skewtape"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
