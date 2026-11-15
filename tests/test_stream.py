@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import logging
+import ssl
 import threading
 import time
 from collections.abc import Callable
@@ -686,5 +687,108 @@ def test_a_refused_upgrade_raises(run_feed) -> None:
         with pytest.raises(skewtape.ConfigurationError, match="HTTP 404"):
             list(stream)
         assert sleeps == [], "no retry"
+    finally:
+        server.shutdown()
+
+
+def test_wss_verifies_with_the_rest_clients_ca_bundle(tmp_path, monkeypatch) -> None:
+    """A wss connection trusts certifi's bundle, as httpx does for the REST
+    calls, so it connects where Python's own default holds no CA (the
+    python.org builds for macOS); SSL_CERT_FILE names other CAs."""
+    import certifi
+
+    from skewtape.stream import tls_context
+
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+    ctx = tls_context()
+    want = ssl.create_default_context(cafile=certifi.where()).cert_store_stats()["x509_ca"]
+    assert want > 100
+    assert ctx.cert_store_stats()["x509_ca"] == want, "certifi's CAs, whatever Python's default holds"
+
+    cert, _ = _self_signed(tmp_path)
+    monkeypatch.setenv("SSL_CERT_FILE", str(cert))
+    assert tls_context().cert_store_stats()["x509_ca"] == 1, "the CA SSL_CERT_FILE names, alone"
+
+
+def _self_signed(tmp_path: Any) -> tuple[Any, Any]:
+    """A self-signed CA certificate and key for 127.0.0.1, as PEM files."""
+    import datetime
+    import ipaddress
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "skewtape test")])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=1))
+        .not_valid_after(now + datetime.timedelta(hours=1))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]), critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    cert_path, key_path = tmp_path / "cert.pem", tmp_path / "key.pem"
+    cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    return cert_path, key_path
+
+
+def test_a_certificate_that_cannot_be_verified_raises_at_once(tmp_path, monkeypatch) -> None:
+    """A wss server whose certificate this Python cannot verify is not
+    retried without end in silence: the stream raises ConfigurationError at
+    once, naming the fix."""
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+    cert, key = _self_signed(tmp_path)
+    server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server_ctx.load_cert_chain(cert, key)
+    server = serve(lambda ws: ws.close(), "127.0.0.1", 0, ssl=server_ctx)
+    port = server.socket.getsockname()[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        sleeps: list[float] = []
+        stream = Stream(url=f"wss://127.0.0.1:{port}/v1/feed", api_key="k", user_agent="t", topics=["trades"], sleep=sleeps.append, jitter=lambda: 1.0)
+        with pytest.raises(skewtape.ConfigurationError, match="could not be verified"):
+            list(stream)
+        assert sleeps == [], "no retry"
+    finally:
+        server.shutdown()
+
+
+def test_the_stream_connects_with_the_bundle_it_trusts(tmp_path, monkeypatch) -> None:
+    """The wss connection itself uses tls_context: with certifi's bundle
+    pointed at a local CA, the stream connects to a server that CA signed
+    (and reads its hello, then its 4001), where Python's default would not."""
+    import certifi
+
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+    cert, key = _self_signed(tmp_path)
+    monkeypatch.setattr(certifi, "where", lambda: str(cert))
+    server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server_ctx.load_cert_chain(cert, key)
+
+    def step(ws: ServerConnection) -> None:
+        hello(ws)
+        ws.recv()
+        ws.close(4001, "revoked")
+
+    server = serve(step, "127.0.0.1", 0, ssl=server_ctx)
+    port = server.socket.getsockname()[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        stream = Stream(url=f"wss://127.0.0.1:{port}/v1/feed", api_key="k", user_agent="t", topics=["trades"], sleep=lambda s: None, jitter=lambda: 1.0)
+        with pytest.raises(skewtape.AuthenticationError):
+            list(stream)
+        assert stream.hello is not None, "the TLS handshake passed and the feed said hello"
     finally:
         server.shutdown()

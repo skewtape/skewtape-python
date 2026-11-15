@@ -48,8 +48,10 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import random
 import re
+import ssl
 import threading
 import time
 from collections import OrderedDict
@@ -136,6 +138,22 @@ def feed_url(base_url: str) -> str:
     raise ConfigurationError(f"base_url {base_url!r} is not http or https")
 
 
+def tls_context() -> ssl.SSLContext:
+    """The TLS context of a wss connection: the CA certificates the REST
+    client (httpx) trusts, certifi's bundle, unless SSL_CERT_FILE or
+    SSL_CERT_DIR names others, as httpx does. Python's own default can hold
+    none: the python.org builds for macOS ship without CA certificates until
+    their Install Certificates step runs, and the REST calls would work
+    while the stream could not connect."""
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return ssl.create_default_context()
+    try:
+        import certifi
+    except ImportError:  # pragma: no cover - httpx depends on certifi
+        return ssl.create_default_context()
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 def _connect_websocket(url: str, headers: dict[str, str], open_timeout: float) -> Any:
     try:
         from websockets.sync.client import connect
@@ -151,6 +169,7 @@ def _connect_websocket(url: str, headers: dict[str, str], open_timeout: float) -
         close_timeout=CLOSE_TIMEOUT,
         max_size=None,
         logger=WEBSOCKET_LOGGER,
+        ssl=tls_context() if url.startswith("wss://") else None,
     )
 
 
@@ -237,6 +256,13 @@ class Stream:
             except SkewtapeError:
                 raise
             except Exception as exc:  # noqa: BLE001 - any other failure to open is a reason to try again
+                if _cert_failed(exc):
+                    # Retrying cannot fix a certificate this Python cannot
+                    # verify: say so rather than reconnect without end.
+                    raise ConfigurationError(
+                        f"the live feed's TLS certificate could not be verified ({exc}); "
+                        "set SSL_CERT_FILE to a CA bundle, or on macOS run the python.org Install Certificates step"
+                    ) from exc
                 status = _upgrade_status(exc)
                 if status is not None and 400 <= status < 500 and status != 429:
                     raise ConfigurationError(f"the live feed refused the connection with HTTP {status}: check base_url and the key ({self.url})") from exc
@@ -500,6 +526,19 @@ def _identity(venue: str, row: dict[str, Any]) -> tuple[str, str, int] | None:
     if not isinstance(tx, str) or not isinstance(index, int):
         return None
     return (row.get("venue") or venue, tx.lower(), index)
+
+
+def _cert_failed(exc: BaseException) -> bool:
+    """Whether opening the connection failed on certificate verification,
+    raised as is or wrapped."""
+    seen: set[int] = set()
+    cur: BaseException | None = exc
+    while cur is not None and id(cur) not in seen:
+        if isinstance(cur, ssl.SSLCertVerificationError):
+            return True
+        seen.add(id(cur))
+        cur = cur.__cause__ or cur.__context__
+    return False
 
 
 def _upgrade_status(exc: BaseException) -> int | None:

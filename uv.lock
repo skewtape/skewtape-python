@@ -1225,6 +1225,7 @@ kalshi = [
     { name = "cryptography" },
 ]
 stream = [
+    { name = "certifi" },
     { name = "websockets" },
 ]
 
@@ -1240,6 +1241,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "attrs", specifier = ">=23.1" },
+    { name = "certifi", marker = "extra == 'stream'", specifier = ">=2024.2.2" },
     { name = "cryptography", marker = "extra == 'kalshi'", specifier = ">=42" },
     { name = "httpx", specifier = ">=0.27,<1" },
     { name = "websockets", marker = "extra == 'stream'", specifier = ">=15,<17" },

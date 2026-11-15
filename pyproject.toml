@@ -26,9 +26,11 @@ kalshi = [
   "cryptography>=42",
 ]
 # sk.stream reads the live feed over a WebSocket; the REST calls do not.
-# 15 is the first whose threading client sends keepalive pings.
+# 15 is the first whose threading client sends keepalive pings. certifi's CA
+# bundle verifies wss as httpx verifies the REST calls.
 stream = [
   "websockets>=15,<17",
+  "certifi>=2024.2.2",
 ]
 
 [project.urls]
