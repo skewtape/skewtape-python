@@ -203,3 +203,22 @@ def test_a_response_this_version_cannot_read_is_a_skewtape_error(sk: skewtape.Sk
     assert info.value.status == 200
     assert not isinstance(info.value, (ValueError, KeyError))
     assert "update skewtape" in str(info.value)
+
+
+def test_a_lookup_rate_limited_429_is_an_authentication_error_raised_at_once(sk: skewtape.Skewtape, api: MockAPI, sleeps: list[float]) -> None:
+    # Too many invalid keys from the address: a retry with the same key would
+    # only count again, so it is raised at once, as the key's error.
+    api.errors["/v1/venues"] = (429, {"error": {"code": "lookup_rate_limited", "message": "Too many invalid API keys from this address.", "docs_url": "https://docs.skewtape.com/errors#lookup_rate_limited", "request_id": "req_lk"}})
+    with pytest.raises(skewtape.AuthenticationError) as info:
+        sk.venues()
+    assert info.value.code == "lookup_rate_limited"
+    assert sleeps == [] and len([r for r in api.requests if r.url.path == "/v1/venues"]) == 1
+
+
+def test_a_429_with_a_code_this_version_does_not_know_is_raised_at_once(sk: skewtape.Skewtape, api: MockAPI, sleeps: list[float]) -> None:
+    # One rule in both SDKs: retry a 429 that says rate_limited or says nothing.
+    api.errors["/v1/venues"] = (429, {"error": {"code": "slow_down_later", "message": "A new kind of 429.", "docs_url": "", "request_id": "req_new"}})
+    with pytest.raises(skewtape.RateLimitError) as info:
+        sk.venues()
+    assert info.value.code == "slow_down_later"
+    assert sleeps == [] and len([r for r in api.requests if r.url.path == "/v1/venues"]) == 1

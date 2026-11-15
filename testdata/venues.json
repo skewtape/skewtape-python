@@ -28,5 +28,6 @@
         "computed_at": "2026-11-13T06:00:00Z"
       }
     }
-  ]
+  ],
+  "geoblock_policy": "embedded"
 }

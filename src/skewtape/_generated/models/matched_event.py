@@ -26,8 +26,9 @@ class MatchedEvent:
         event_id (str): Stable matched event identifier. Example: st_evt_00412.
         members (list[MatchedEventMember]): Member markets, at least two.
         method_version (str): Version of the matching method used for this matched event. Example: judge_v1/policy_1.
-        question_canonical (str): Canonical question this matched event stands for. Example: Samsung Lions vs KT Wiz:
-            First Inning Run?.
+        question_canonical (str): Canonical question this matched event stands for, in the words of a member whose text
+            the data policy ships for this request. With no such member it reads as the first active member's
+            venue:market_id, for example polymarket:0xabc. Example: Samsung Lions vs KT Wiz: First Inning Run?.
         resolution_equal (bool): True only if all active members resolve identically. Example: True.
         reviewed_at (datetime.datetime): Time of the review decision, UTC. Example: 2026-11-02T03:12:44Z.
         reviewer (str): Name or id of the reviewer who approved this matched event. Example: auto:1.
@@ -37,7 +38,8 @@ class MatchedEvent:
         status (MatchedEventStatus): Review status of the matched event. Example: approved.
         updated_at (datetime.datetime): Time this matched event row was last updated, UTC. Example:
             2026-11-02T03:12:44Z.
-        category (None | str | Unset): Category of the event. Example: Sports.
+        category (None | str | Unset): Category of the event, from the same member as question_canonical. Null when
+            question_canonical reads as a member's ids. Example: Sports.
         resolution_source (None | str | Unset): Source text the event resolves on.
         resolves_at (datetime.datetime | None | Unset): Expected resolution time, UTC. Example: 2026-11-03T10:00:16Z.
         reviewer_notes (None | str | Unset): Full reviewer notes, on the Pro plan; null on the others.

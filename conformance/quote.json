@@ -1,0 +1,3165 @@
+{
+  "generated_by": "internal/quote.GenerateConformance",
+  "units": "price_micros: micro-dollars per contract (0 to 1,000,000); size_micro, depth_micro, filled_micro: micro-contracts (1,000,000 a contract); *_micros amounts: micro-dollars. Integers only.",
+  "vectors": [
+    {
+      "name": "buy_one_level",
+      "about": "a buy filled at one level, the order's fee rounded down to 10 micro-dollars",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 520000,
+                  "size_micro": 200000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "plan": "venue",
+        "filled_micro": 100000000,
+        "notional_micros": 52000000,
+        "fee_micros": 1248000,
+        "net_micros": 53248000,
+        "avg_price_micros": 520000,
+        "net_avg_price_micros": 532480,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 52000000,
+            "fee_micros": 1248000,
+            "net_micros": 53248000,
+            "avg_price_micros": 520000,
+            "net_avg_price_micros": 532480,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 200000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 52000000,
+            "fee_micros": 1248000,
+            "net_micros": 53248000,
+            "avg_price_micros": 520000,
+            "net_avg_price_micros": 532480,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "buy_walks_three_levels",
+      "about": "a buy that walks three asks, each level's fee rounded up (fee_per level)",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 540000,
+                  "size_micro": 100000000
+                },
+                {
+                  "price_micros": 510000,
+                  "size_micro": 30000000
+                },
+                {
+                  "price_micros": 520000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "plan": "venue",
+        "filled_micro": 100000000,
+        "notional_micros": 52100000,
+        "fee_micros": 1746150,
+        "net_micros": 53846150,
+        "avg_price_micros": 521000,
+        "net_avg_price_micros": 538462,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 100000000,
+            "notional_micros": 52100000,
+            "fee_micros": 1746150,
+            "net_micros": 53846150,
+            "avg_price_micros": 521000,
+            "net_avg_price_micros": 538462,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 180000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 100000000,
+            "notional_micros": 52100000,
+            "fee_micros": 1746150,
+            "net_micros": 53846150,
+            "avg_price_micros": 521000,
+            "net_avg_price_micros": 538462,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "sell_walks_bids",
+      "about": "a sell that walks two bids, best first; notional and averages rounded down",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 470000,
+                  "size_micro": 100000000
+                },
+                {
+                  "price_micros": 480000,
+                  "size_micro": 60000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 100000000,
+        "plan": "venue",
+        "filled_micro": 100000000,
+        "notional_micros": 47600000,
+        "fee_micros": 1247120,
+        "net_micros": 46352880,
+        "avg_price_micros": 476000,
+        "net_avg_price_micros": 463528,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 47600000,
+            "fee_micros": 1247120,
+            "net_micros": 46352880,
+            "avg_price_micros": 476000,
+            "net_avg_price_micros": 463528,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 160000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 47600000,
+            "fee_micros": 1247120,
+            "net_micros": 46352880,
+            "avg_price_micros": 476000,
+            "net_avg_price_micros": 463528,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "fee_per_order_against_per_level",
+      "about": "three one-contract levels charged on the order's totals: the quadratic fee of the average price",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 3000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 330000,
+                  "size_micro": 1000000
+                },
+                {
+                  "price_micros": 340000,
+                  "size_micro": 1000000
+                },
+                {
+                  "price_micros": 350000,
+                  "size_micro": 1000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 3000000,
+        "plan": "venue",
+        "filled_micro": 3000000,
+        "notional_micros": 1020000,
+        "fee_micros": 47124,
+        "net_micros": 1067124,
+        "avg_price_micros": 340000,
+        "net_avg_price_micros": 355708,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 3000000,
+            "notional_micros": 1020000,
+            "fee_micros": 47124,
+            "net_micros": 1067124,
+            "avg_price_micros": 340000,
+            "net_avg_price_micros": 355708,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 3000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 3000000,
+            "notional_micros": 1020000,
+            "fee_micros": 47124,
+            "net_micros": 1067124,
+            "avg_price_micros": 340000,
+            "net_avg_price_micros": 355708,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "fee_per_level_rounds_each_fill",
+      "about": "the same walk charged per level: each fill's fee on its own price, rounded up on its own",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 3000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 330000,
+                  "size_micro": 1000000
+                },
+                {
+                  "price_micros": 340000,
+                  "size_micro": 1000000
+                },
+                {
+                  "price_micros": 350000,
+                  "size_micro": 1000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 3000000,
+        "plan": "venue",
+        "filled_micro": 3000000,
+        "notional_micros": 1020000,
+        "fee_micros": 47110,
+        "net_micros": 1067110,
+        "avg_price_micros": 340000,
+        "net_avg_price_micros": 355704,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 3000000,
+            "notional_micros": 1020000,
+            "fee_micros": 47110,
+            "net_micros": 1067110,
+            "avg_price_micros": 340000,
+            "net_avg_price_micros": 355704,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 3000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 3000000,
+            "notional_micros": 1020000,
+            "fee_micros": 47110,
+            "net_micros": 1067110,
+            "avg_price_micros": 340000,
+            "net_avg_price_micros": 355704,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "fee_complement",
+      "about": "the complement formula, rate x (1 - p) per contract",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "complement",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 20000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 400000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 4000000,
+        "fee_micros": 120000,
+        "net_micros": 4120000,
+        "avg_price_micros": 400000,
+        "net_avg_price_micros": 412000,
+        "legs": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 4000000,
+            "fee_micros": 120000,
+            "net_micros": 4120000,
+            "avg_price_micros": 400000,
+            "net_avg_price_micros": 412000,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 20000000,
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 4000000,
+            "fee_micros": 120000,
+            "net_micros": 4120000,
+            "avg_price_micros": 400000,
+            "net_avg_price_micros": 412000,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "fee_flat_bps",
+      "about": "the flat_bps formula, 500 bps of the notional, rounded up",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "flat_bps",
+              "rounding": "up",
+              "taker_params": {
+                "bps": 500,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 5000000,
+        "fee_micros": 250000,
+        "net_micros": 5250000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 525000,
+        "legs": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 250000,
+            "net_micros": 5250000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 525000,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 20000000,
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 250000,
+            "net_micros": 5250000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 525000,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "fee_zero",
+      "about": "the zero formula",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "zero",
+              "rounding": "none",
+              "taker_params": {}
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 5000000,
+        "fee_micros": 0,
+        "net_micros": 5000000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 500000,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 0,
+            "net_micros": 5000000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 500000,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 20000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 0,
+            "net_micros": 5000000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 500000,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "split_beats_single",
+      "about": "the cheaper venue's depth runs out: the split fills the rest on the other and nets less than either alone",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 40000000
+                },
+                {
+                  "price_micros": 600000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 520000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "plan": "split",
+        "filled_micro": 100000000,
+        "notional_micros": 51200000,
+        "fee_micros": 1548320,
+        "net_micros": 52748320,
+        "avg_price_micros": 512000,
+        "net_avg_price_micros": 527484,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 40000000,
+            "notional_micros": 20000000,
+            "fee_micros": 500000,
+            "net_micros": 20500000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 512500,
+            "fee_status": "ok"
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 60000000,
+            "notional_micros": 31200000,
+            "fee_micros": 1048320,
+            "net_micros": 32248320,
+            "avg_price_micros": 520000,
+            "net_avg_price_micros": 537472,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 140000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 56000000,
+            "fee_micros": 1232000,
+            "net_micros": 57232000,
+            "avg_price_micros": 560000,
+            "net_avg_price_micros": 572320,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 100000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 100000000,
+            "notional_micros": 52000000,
+            "fee_micros": 1747200,
+            "net_micros": 53747200,
+            "avg_price_micros": 520000,
+            "net_avg_price_micros": 537472,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "sell_split",
+      "about": "a sell split across two venues' bids, ranked by price less the fee",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 480000,
+                  "size_micro": 50000000
+                },
+                {
+                  "price_micros": 400000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 470000,
+                  "size_micro": 70000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 100000000,
+        "plan": "split",
+        "filled_micro": 100000000,
+        "notional_micros": 47500000,
+        "fee_micros": 1495850,
+        "net_micros": 46004150,
+        "avg_price_micros": 475000,
+        "net_avg_price_micros": 460041,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 50000000,
+            "notional_micros": 24000000,
+            "fee_micros": 624000,
+            "net_micros": 23376000,
+            "avg_price_micros": 480000,
+            "net_avg_price_micros": 467520,
+            "fee_status": "ok"
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 50000000,
+            "notional_micros": 23500000,
+            "fee_micros": 871850,
+            "net_micros": 22628150,
+            "avg_price_micros": 470000,
+            "net_avg_price_micros": 452563,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 150000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 44000000,
+            "fee_micros": 1232000,
+            "net_micros": 42768000,
+            "avg_price_micros": 440000,
+            "net_avg_price_micros": 427680,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 70000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 70000000,
+            "notional_micros": 32900000,
+            "fee_micros": 1220590,
+            "net_micros": 31679410,
+            "avg_price_micros": 470000,
+            "net_avg_price_micros": 452563,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "split_ranks_by_fee",
+      "about": "the split takes the dearer level with no fee (0.52) before the cheaper one with a fee (0.51 + 0.017493): ranked by price alone it would take the other",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "zero",
+              "rounding": "none",
+              "taker_params": {}
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 50000000
+                },
+                {
+                  "price_micros": 520000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "plan": "split",
+        "filled_micro": 100000000,
+        "notional_micros": 50700000,
+        "fee_micros": 524790,
+        "net_micros": 51224790,
+        "avg_price_micros": 507000,
+        "net_avg_price_micros": 512248,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 70000000,
+            "notional_micros": 35400000,
+            "fee_micros": 0,
+            "net_micros": 35400000,
+            "avg_price_micros": 505715,
+            "net_avg_price_micros": 505715,
+            "fee_status": "ok"
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 30000000,
+            "notional_micros": 15300000,
+            "fee_micros": 524790,
+            "net_micros": 15824790,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 527493,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 70000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 70000000,
+            "notional_micros": 35400000,
+            "fee_micros": 0,
+            "net_micros": 35400000,
+            "avg_price_micros": 505715,
+            "net_avg_price_micros": 505715,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 50000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 50000000,
+            "notional_micros": 25500000,
+            "fee_micros": 874650,
+            "net_micros": 26374650,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 527493,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "sell_split_ranks_by_fee",
+      "about": "a sell takes the lower bid with no fee (0.48) before the higher one with a fee (0.49 - 0.017493)",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "zero",
+              "rounding": "none",
+              "taker_params": {}
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 50000000
+                },
+                {
+                  "price_micros": 480000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 490000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 100000000,
+        "plan": "split",
+        "filled_micro": 100000000,
+        "notional_micros": 49300000,
+        "fee_micros": 524790,
+        "net_micros": 48775210,
+        "avg_price_micros": 493000,
+        "net_avg_price_micros": 487752,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 70000000,
+            "notional_micros": 34600000,
+            "fee_micros": 0,
+            "net_micros": 34600000,
+            "avg_price_micros": 494285,
+            "net_avg_price_micros": 494285,
+            "fee_status": "ok"
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 30000000,
+            "notional_micros": 14700000,
+            "fee_micros": 524790,
+            "net_micros": 14175210,
+            "avg_price_micros": 490000,
+            "net_avg_price_micros": 472507,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 70000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 70000000,
+            "notional_micros": 34600000,
+            "fee_micros": 0,
+            "net_micros": 34600000,
+            "avg_price_micros": 494285,
+            "net_avg_price_micros": 494285,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 50000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 50000000,
+            "notional_micros": 24500000,
+            "fee_micros": 874650,
+            "net_micros": 23625350,
+            "avg_price_micros": 490000,
+            "net_avg_price_micros": 472507,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "split_three_venues",
+      "about": "three venues, each with a little depth at a good price",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 60000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 20000000
+                },
+                {
+                  "price_micros": 700000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 505000,
+                  "size_micro": 20000000
+                },
+                {
+                  "price_micros": 700000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "nearest",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 20000000
+                },
+                {
+                  "price_micros": 700000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 60000000,
+        "plan": "split",
+        "filled_micro": 60000000,
+        "notional_micros": 30300000,
+        "fee_micros": 849865,
+        "net_micros": 31149865,
+        "avg_price_micros": 505000,
+        "net_avg_price_micros": 519165,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 20000000,
+            "notional_micros": 10000000,
+            "fee_micros": 250000,
+            "net_micros": 10250000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 512500,
+            "fee_status": "ok"
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 20000000,
+            "notional_micros": 10100000,
+            "fee_micros": 349965,
+            "net_micros": 10449965,
+            "avg_price_micros": 505000,
+            "net_avg_price_micros": 522499,
+            "fee_status": "ok"
+          },
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 20000000,
+            "notional_micros": 10200000,
+            "fee_micros": 249900,
+            "net_micros": 10449900,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 522495,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 120000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 60000000,
+            "notional_micros": 38000000,
+            "fee_micros": 696660,
+            "net_micros": 38696660,
+            "avg_price_micros": 633334,
+            "net_avg_price_micros": 644945,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 120000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 60000000,
+            "notional_micros": 38100000,
+            "fee_micros": 937965,
+            "net_micros": 39037965,
+            "avg_price_micros": 635000,
+            "net_avg_price_micros": 650633,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 120000000,
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 60000000,
+            "notional_micros": 38200000,
+            "fee_micros": 693970,
+            "net_micros": 38893970,
+            "avg_price_micros": 636667,
+            "net_avg_price_micros": 648233,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "fees_change_the_best_venue",
+      "about": "the lower price loses once fees count: 0.49 with 5% of the notional against 0.50 with no fee",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "flat_bps",
+              "rounding": "up",
+              "taker_params": {
+                "bps": 500,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 490000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "zero",
+              "rounding": "none",
+              "taker_params": {}
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 5000000,
+        "fee_micros": 0,
+        "net_micros": 5000000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 500000,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 0,
+            "net_micros": 5000000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 500000,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 20000000,
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 4900000,
+            "fee_micros": 245000,
+            "net_micros": 5145000,
+            "avg_price_micros": 490000,
+            "net_avg_price_micros": 514500,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 20000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 0,
+            "net_micros": 5000000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 500000,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "min_size_leaves_a_venue_out",
+      "about": "the split's share on a venue would be under its minimum: that venue is left out and the plan is one venue",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 50000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 520000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 3000000
+                }
+              ],
+              "min_size_micro": 5000000
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 50000000,
+        "plan": "venue",
+        "filled_micro": 50000000,
+        "notional_micros": 26000000,
+        "fee_micros": 624000,
+        "net_micros": 26624000,
+        "avg_price_micros": 520000,
+        "net_avg_price_micros": 532480,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 50000000,
+            "notional_micros": 26000000,
+            "fee_micros": 624000,
+            "net_micros": 26624000,
+            "avg_price_micros": 520000,
+            "net_avg_price_micros": 532480,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 100000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 50000000,
+            "notional_micros": 26000000,
+            "fee_micros": 624000,
+            "net_micros": 26624000,
+            "avg_price_micros": 520000,
+            "net_avg_price_micros": 532480,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 3000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 0,
+            "notional_micros": 0,
+            "fee_micros": 0,
+            "net_micros": 0,
+            "avg_price_micros": 0,
+            "net_avg_price_micros": 0,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "size_step_cuts_a_leg",
+      "about": "a venue that trades in steps of 10 contracts fills 20 of 25 alone",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 25000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 100000000
+                }
+              ],
+              "size_step_micro": 10000000
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 25000000,
+        "plan": "venue",
+        "filled_micro": 20000000,
+        "notional_micros": 10000000,
+        "fee_micros": 250000,
+        "net_micros": 10250000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 512500,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 20000000,
+            "notional_micros": 10000000,
+            "fee_micros": 250000,
+            "net_micros": 10250000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 512500,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 100000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 20000000,
+            "notional_micros": 10000000,
+            "fee_micros": 250000,
+            "net_micros": 10250000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 512500,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "partial: the books hold 20000000 of 25000000 micro-contracts on this side"
+        ]
+      }
+    },
+    {
+      "name": "partial_depth",
+      "about": "the books together hold less than the size: every level is taken and the result says partial",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 30000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 520000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "plan": "split",
+        "filled_micro": 50000000,
+        "notional_micros": 25400000,
+        "fee_micros": 724440,
+        "net_micros": 26124440,
+        "avg_price_micros": 508000,
+        "net_avg_price_micros": 522489,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 30000000,
+            "notional_micros": 15000000,
+            "fee_micros": 375000,
+            "net_micros": 15375000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 512500,
+            "fee_status": "ok"
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 20000000,
+            "notional_micros": 10400000,
+            "fee_micros": 349440,
+            "net_micros": 10749440,
+            "avg_price_micros": 520000,
+            "net_avg_price_micros": 537472,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 30000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 30000000,
+            "notional_micros": 15000000,
+            "fee_micros": 375000,
+            "net_micros": 15375000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 512500,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 20000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 20000000,
+            "notional_micros": 10400000,
+            "fee_micros": 349440,
+            "net_micros": 10749440,
+            "avg_price_micros": 520000,
+            "net_avg_price_micros": 537472,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "partial: the books hold 50000000 of 100000000 micro-contracts on this side"
+        ]
+      }
+    },
+    {
+      "name": "rule_mismatch_refused",
+      "about": "resolution_equal false is refused by default, with the rule note",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": false,
+        "rule_note": "Polymarket resolves on the AP call; Kalshi on the certified result, which can come days later.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want_error": "rule_mismatch"
+    },
+    {
+      "name": "rule_mismatch_allowed",
+      "about": "allow_rule_mismatch quotes and warns with the rule note",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": false,
+        "rule_note": "Polymarket resolves on the AP call; Kalshi on the certified result, which can come days later.",
+        "allow_rule_mismatch": true,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 5000000,
+        "fee_micros": 125000,
+        "net_micros": 5125000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 512500,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 125000,
+            "net_micros": 5125000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 512500,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 50000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 125000,
+            "net_micros": 5125000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 512500,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 50000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 10000000,
+            "notional_micros": 5100000,
+            "fee_micros": 174930,
+            "net_micros": 5274930,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 527493,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "rule_mismatch: Polymarket resolves on the AP call; Kalshi on the certified result, which can come days later."
+        ]
+      }
+    },
+    {
+      "name": "one_venue_unreachable",
+      "about": "a venue whose book could not be read is skipped with its reason; the other quotes; nothing routes around it",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": null,
+            "unreachable": "dns: clob.polymarket.com does not resolve from this network"
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 5100000,
+        "fee_micros": 174930,
+        "net_micros": 5274930,
+        "avg_price_micros": 510000,
+        "net_avg_price_micros": 527493,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 10000000,
+            "notional_micros": 5100000,
+            "fee_micros": 174930,
+            "net_micros": 5274930,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 527493,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 50000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 10000000,
+            "notional_micros": 5100000,
+            "fee_micros": 174930,
+            "net_micros": 5274930,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 527493,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "reason": "venue_unreachable",
+            "detail": "dns: clob.polymarket.com does not resolve from this network"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "every_venue_unreachable",
+      "about": "no book could be read: venue_unreachable, naming each venue and why",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": null,
+            "unreachable": "dns: clob.polymarket.com does not resolve from this network"
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": null,
+            "unreachable": "connection refused"
+          }
+        ]
+      },
+      "want_error": "venue_unreachable"
+    },
+    {
+      "name": "blocked_member_skipped",
+      "about": "a member the data policy withholds is skipped, its book never read",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "blocked": true,
+            "fee_status": "blocked",
+            "fee": null,
+            "fee_per": "order",
+            "book": null
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 50000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 5100000,
+        "fee_micros": 174930,
+        "net_micros": 5274930,
+        "avg_price_micros": 510000,
+        "net_avg_price_micros": 527493,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 10000000,
+            "notional_micros": 5100000,
+            "fee_micros": 174930,
+            "net_micros": 5274930,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 527493,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 50000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 10000000,
+            "notional_micros": 5100000,
+            "fee_micros": 174930,
+            "net_micros": 5274930,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 527493,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "reason": "blocked"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "fee_unknown_no_row_and_masked",
+      "about": "no member's fee is known (no fee row, or a masked one): they are compared before fees, and the result says no fee is counted",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "fee_status": "no_row",
+            "fee": null,
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 480000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "masked",
+            "fee": null,
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 4800000,
+        "fee_micros": 0,
+        "net_micros": 4800000,
+        "avg_price_micros": 480000,
+        "net_avg_price_micros": 480000,
+        "legs": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 4800000,
+            "fee_micros": 0,
+            "net_micros": 4800000,
+            "avg_price_micros": 480000,
+            "net_avg_price_micros": 480000,
+            "fee_status": "no_row"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 100000000,
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 4800000,
+            "fee_micros": 0,
+            "net_micros": 4800000,
+            "avg_price_micros": 480000,
+            "net_avg_price_micros": 480000,
+            "fee_status": "no_row"
+          },
+          {
+            "depth_micro": 100000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 0,
+            "net_micros": 5000000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 500000,
+            "fee_status": "masked"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "fee_unknown: limitless (no_row): its fee is not counted",
+          "fee_unknown: polymarket (masked): its fee is not counted"
+        ]
+      }
+    },
+    {
+      "name": "fee_unknown_left_out_of_the_plan",
+      "about": "a masked venue at 0.51 is cheaper before fees than a fee-known one at 0.50 (0.5175 with its fee), and dearer after a fee like Polymarket's (0.522495): a fee is compared only with fees, so the plan is the fee-known venue, and the masked one is quoted alone, before fees",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "masked",
+            "fee": null,
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "plan": "venue",
+        "filled_micro": 100000000,
+        "notional_micros": 50000000,
+        "fee_micros": 1750000,
+        "net_micros": 51750000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 517500,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 100000000,
+            "notional_micros": 50000000,
+            "fee_micros": 1750000,
+            "net_micros": 51750000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 517500,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 100000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 100000000,
+            "notional_micros": 50000000,
+            "fee_micros": 1750000,
+            "net_micros": 51750000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 517500,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 100000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 51000000,
+            "fee_micros": 0,
+            "net_micros": 51000000,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 510000,
+            "fee_status": "masked"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "fee_unknown: polymarket (masked): its fee is unknown, so it is left out of the plan; venues shows it alone, before fees"
+        ]
+      }
+    },
+    {
+      "name": "fee_unknown_left_out_of_the_split",
+      "about": "the fee-known venue holds 40 of 100: the plan takes those 40 and says partial without the masked venue, which is quoted alone, before fees, never split with it",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 40000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "masked",
+            "fee": null,
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "plan": "venue",
+        "filled_micro": 40000000,
+        "notional_micros": 20000000,
+        "fee_micros": 700000,
+        "net_micros": 20700000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 517500,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 40000000,
+            "notional_micros": 20000000,
+            "fee_micros": 700000,
+            "net_micros": 20700000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 517500,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 40000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 40000000,
+            "notional_micros": 20000000,
+            "fee_micros": 700000,
+            "net_micros": 20700000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 517500,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 100000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 51000000,
+            "fee_micros": 0,
+            "net_micros": 51000000,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 510000,
+            "fee_status": "masked"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "fee_unknown: polymarket (masked): its fee is unknown, so it is left out of the plan; venues shows it alone, before fees",
+          "partial: the plan fills 40000000 of 100000000 micro-contracts on this side, without the venues whose fee is unknown"
+        ]
+      }
+    },
+    {
+      "name": "fee_unknown_quoted_when_no_known_fee_fills",
+      "about": "the fee-known venue has nothing on the side: the masked one is quoted before fees, and the result says its fee is not counted",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": null
+            }
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "masked",
+            "fee": null,
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 510000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 5100000,
+        "fee_micros": 0,
+        "net_micros": 5100000,
+        "avg_price_micros": 510000,
+        "net_avg_price_micros": 510000,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5100000,
+            "fee_micros": 0,
+            "net_micros": 5100000,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 510000,
+            "fee_status": "masked"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 0,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 0,
+            "notional_micros": 0,
+            "fee_micros": 0,
+            "net_micros": 0,
+            "avg_price_micros": 0,
+            "net_avg_price_micros": 0,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 100000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5100000,
+            "fee_micros": 0,
+            "net_micros": 5100000,
+            "avg_price_micros": 510000,
+            "net_avg_price_micros": 510000,
+            "fee_status": "masked"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "fee_unknown: polymarket (masked): its fee is not counted"
+        ]
+      }
+    },
+    {
+      "name": "integer_rounding_buy",
+      "about": "a notional with a fraction of a micro-dollar is rounded up on a buy",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 333333,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 333333,
+                  "size_micro": 1000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 333333,
+        "plan": "venue",
+        "filled_micro": 333333,
+        "notional_micros": 111111,
+        "fee_micros": 3700,
+        "net_micros": 114811,
+        "avg_price_micros": 333334,
+        "net_avg_price_micros": 344434,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 333333,
+            "notional_micros": 111111,
+            "fee_micros": 3700,
+            "net_micros": 114811,
+            "avg_price_micros": 333334,
+            "net_avg_price_micros": 344434,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 1000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 333333,
+            "notional_micros": 111111,
+            "fee_micros": 3700,
+            "net_micros": 114811,
+            "avg_price_micros": 333334,
+            "net_avg_price_micros": 344434,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "integer_rounding_sell",
+      "about": "and down on a sell",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 333333,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 333333,
+                  "size_micro": 1000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 333333,
+        "plan": "venue",
+        "filled_micro": 333333,
+        "notional_micros": 111110,
+        "fee_micros": 3700,
+        "net_micros": 107410,
+        "avg_price_micros": 333330,
+        "net_avg_price_micros": 322230,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 333333,
+            "notional_micros": 111110,
+            "fee_micros": 3700,
+            "net_micros": 107410,
+            "avg_price_micros": 333330,
+            "net_avg_price_micros": 322230,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 1000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 333333,
+            "notional_micros": 111110,
+            "fee_micros": 3700,
+            "net_micros": 107410,
+            "avg_price_micros": 333330,
+            "net_avg_price_micros": 322230,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "tie_goes_to_the_earlier_member",
+      "about": "two venues at the same net price: the earlier member takes it",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "zero",
+              "rounding": "none",
+              "taker_params": {}
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "hyperliquid",
+            "market_id": "95",
+            "token_id": "#950",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "zero",
+              "rounding": "none",
+              "taker_params": {}
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 5000000,
+        "fee_micros": 0,
+        "net_micros": 5000000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 500000,
+        "legs": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 0,
+            "net_micros": 5000000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 500000,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 20000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 0,
+            "net_micros": 5000000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 500000,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 20000000,
+            "venue": "hyperliquid",
+            "market_id": "95",
+            "token_id": "#950",
+            "size_micro": 10000000,
+            "notional_micros": 5000000,
+            "fee_micros": 0,
+            "net_micros": 5000000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 500000,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "empty_books",
+      "about": "reachable venues with no level on the side: plan none",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": null
+            }
+          },
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": null
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "none",
+        "filled_micro": 0,
+        "notional_micros": 0,
+        "fee_micros": 0,
+        "net_micros": 0,
+        "avg_price_micros": 0,
+        "net_avg_price_micros": 0,
+        "legs": [],
+        "venues": [
+          {
+            "depth_micro": 0,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 0,
+            "notional_micros": 0,
+            "fee_micros": 0,
+            "net_micros": 0,
+            "avg_price_micros": 0,
+            "net_avg_price_micros": 0,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 0,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 0,
+            "notional_micros": 0,
+            "fee_micros": 0,
+            "net_micros": 0,
+            "avg_price_micros": 0,
+            "net_avg_price_micros": 0,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "partial: the books hold 0 of 10000000 micro-contracts on this side"
+        ]
+      }
+    },
+    {
+      "name": "invalid_side",
+      "about": "a side other than buy or sell",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "hold",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 10000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want_error": "invalid_input"
+    },
+    {
+      "name": "invalid_size",
+      "about": "a size of zero",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 0,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 10000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want_error": "invalid_input"
+    },
+    {
+      "name": "invalid_price",
+      "about": "a level priced above one dollar",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 50000,
+                "round_step_micros": 10
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 1000001,
+                  "size_micro": 10000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want_error": "invalid_input"
+    }
+  ]
+}

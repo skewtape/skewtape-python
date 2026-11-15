@@ -1,10 +1,10 @@
 """Files from a bundle: a download that resumes and checks its sha256, and the
 check of a whole folder against its CHECKSUMS.sha256.
 
-The History snapshot and the sample ship as files behind links that work for
-an hour; the dashboard hands those links out today, and an API-key route for
-them is a decision still open (the current POST /v1/downloads/{bundle}/url is
-a dashboard session route). So this module takes a URL, not a bundle name.
+The History snapshot and the monthly deltas ship as files behind links that
+work for an hour: a Builder or Pro key asks for them (sk.download.file and
+sk.download.bundle, through POST /v1/downloads/{bundle}/url), and the
+dashboard hands them out too. This module takes the link itself.
 """
 
 from __future__ import annotations
@@ -53,28 +53,40 @@ def download_file(
     own = client is None
     client = client or httpx.Client(timeout=httpx.Timeout(60.0), follow_redirects=True)
     try:
-        headers = {"Range": f"bytes={have}-"} if have else {}
-        with client.stream("GET", url, headers=headers) as resp:
-            # 416 on a resume: the .part is already the whole file (a crash
-            # after the last write), so there is nothing left to read.
-            complete = bool(have) and resp.status_code == 416
-            if have and resp.status_code == 200:
-                # The server ignored the range: start over.
-                have = 0
-            elif have and not complete and resp.status_code != 206:
-                raise SkewtapeError(f"download {url}: HTTP {resp.status_code} on resume", status=resp.status_code)
-            elif not have and resp.status_code != 200:
-                raise SkewtapeError(f"download {url}: HTTP {resp.status_code}", status=resp.status_code)
-            if not complete:
-                total = _total_size(resp, have)
-                mode = "ab" if have else "wb"
-                done = have
-                with open(part, mode) as f:
-                    for chunk in resp.iter_bytes(CHUNK):
-                        f.write(chunk)
-                        done += len(chunk)
-                        if on_progress:
-                            on_progress(done, total)
+        for _ in range(2):
+            headers = {"Range": f"bytes={have}-"} if have else {}
+            restart = False
+            with client.stream("GET", url, headers=headers) as resp:
+                complete = False
+                if have and resp.status_code == 416:
+                    # 416 on a resume: the .part is whole when the file's size
+                    # (Content-Range: bytes */N) is what it holds; otherwise it
+                    # is longer than the file or another file's, so start over.
+                    if _unsatisfied_total(resp) == have:
+                        complete = True
+                    else:
+                        restart = True
+                elif have and resp.status_code == 200:
+                    # The server ignored the range: start over.
+                    have = 0
+                elif have and resp.status_code != 206:
+                    raise SkewtapeError(f"download {url}: HTTP {resp.status_code} on resume", status=resp.status_code)
+                elif not have and resp.status_code != 200:
+                    raise SkewtapeError(f"download {url}: HTTP {resp.status_code}", status=resp.status_code)
+                if not complete and not restart:
+                    total = _total_size(resp, have)
+                    mode = "ab" if have else "wb"
+                    done = have
+                    with open(part, mode) as f:
+                        for chunk in resp.iter_bytes(CHUNK):
+                            f.write(chunk)
+                            done += len(chunk)
+                            if on_progress:
+                                on_progress(done, total)
+            if not restart:
+                break
+            part.unlink(missing_ok=True)
+            have = 0
     finally:
         if own:
             client.close()
@@ -118,6 +130,17 @@ def _sha256_of(path: Path) -> str:
         for chunk in iter(lambda: f.read(CHUNK), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _unsatisfied_total(resp: httpx.Response) -> int | None:
+    """The file's size from a 416's Content-Range: bytes */N."""
+    rng = resp.headers.get("Content-Range", "")
+    if rng.startswith("bytes */"):
+        try:
+            return int(rng[len("bytes */") :])
+        except ValueError:
+            return None
+    return None
 
 
 def _total_size(resp: httpx.Response, have: int) -> int | None:

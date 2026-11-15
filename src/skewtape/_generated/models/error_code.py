@@ -8,6 +8,7 @@ class ErrorCode(StrEnum):
     FORBIDDEN_PLAN = "forbidden_plan"
     INTERNAL = "internal"
     INVALID_REQUEST = "invalid_request"
+    LOOKUP_RATE_LIMITED = "lookup_rate_limited"
     NOT_FOUND = "not_found"
     QUOTA_EXCEEDED = "quota_exceeded"
     RATE_LIMITED = "rate_limited"

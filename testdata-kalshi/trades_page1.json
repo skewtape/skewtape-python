@@ -1,0 +1,65 @@
+{
+  "cursor": "c2FtcGxlLXRyYWRlcy1wYWdlLTI",
+  "trades": [
+    {
+      "count_fp": "1.00",
+      "created_time": "2026-11-03T11:37:24.638419Z",
+      "is_block_trade": false,
+      "no_price_dollars": "0.5600",
+      "taker_book_side": "bid",
+      "taker_outcome_side": "yes",
+      "taker_side": "yes",
+      "ticker": "KXSAMPLE-26NOV05-A",
+      "trade_id": "00000000-0000-4000-8000-000000000001",
+      "yes_price_dollars": "0.4400"
+    },
+    {
+      "count_fp": "12.00",
+      "created_time": "2026-11-03T11:36:24.638419Z",
+      "is_block_trade": false,
+      "no_price_dollars": "0.5700",
+      "taker_book_side": "ask",
+      "taker_outcome_side": "no",
+      "taker_side": "no",
+      "ticker": "KXSAMPLE-26NOV05-A",
+      "trade_id": "00000000-0000-4000-8000-000000000002",
+      "yes_price_dollars": "0.4300"
+    },
+    {
+      "count_fp": "3.50",
+      "created_time": "2026-11-03T11:35:24.638419Z",
+      "is_block_trade": false,
+      "no_price_dollars": "0.5600",
+      "taker_book_side": "bid",
+      "taker_outcome_side": "yes",
+      "taker_side": "yes",
+      "ticker": "KXSAMPLE-26NOV05-A",
+      "trade_id": "00000000-0000-4000-8000-000000000003",
+      "yes_price_dollars": "0.4400"
+    },
+    {
+      "count_fp": "40.00",
+      "created_time": "2026-11-03T11:34:24.638419Z",
+      "is_block_trade": true,
+      "no_price_dollars": "0.5800",
+      "taker_book_side": "ask",
+      "taker_outcome_side": "no",
+      "taker_side": "no",
+      "ticker": "KXSAMPLE-26NOV05-A",
+      "trade_id": "00000000-0000-4000-8000-000000000004",
+      "yes_price_dollars": "0.4200"
+    },
+    {
+      "count_fp": "2.00",
+      "created_time": "2026-11-03T11:33:24.638419Z",
+      "is_block_trade": false,
+      "no_price_dollars": "0.5500",
+      "taker_book_side": "bid",
+      "taker_outcome_side": "yes",
+      "taker_side": "yes",
+      "ticker": "KXSAMPLE-26NOV05-A",
+      "trade_id": "00000000-0000-4000-8000-000000000005",
+      "yes_price_dollars": "0.4500"
+    }
+  ]
+}

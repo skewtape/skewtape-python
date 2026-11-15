@@ -22,7 +22,9 @@ class ErrorBody:
         code (ErrorCode): Machine-readable error code. docs_url links to its section of
             https://docs.skewtape.com/errors. docs_unavailable comes only from the
             MCP docs tools, when the server holds no docs index; the REST API
-            never returns it.
+            never returns it. lookup_rate_limited (429) is the per-address limit
+            on invalid API keys, apart from rate_limited so that a client does
+            not retry a bad key: fix the key first.
         docs_url (str): The section of the docs errors page for this code, https://docs.skewtape.com/errors#<code>.
             Example: https://docs.skewtape.com/errors#forbidden_plan.
         message (str): Plain sentence saying what to do. Example: This requires the builder plan..

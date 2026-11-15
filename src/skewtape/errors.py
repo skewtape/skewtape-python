@@ -57,7 +57,9 @@ class InvalidRequestError(SkewtapeError):
 
 
 class AuthenticationError(SkewtapeError):
-    """401 unauthorized: no valid API key."""
+    """401 unauthorized: no valid API key; or 429 lookup_rate_limited: too
+    many invalid keys from this address, never retried, since the fix is the
+    key."""
 
 
 class ForbiddenPlanError(SkewtapeError):
@@ -89,6 +91,7 @@ class ServerError(SkewtapeError):
 _BY_CODE: dict[str, type[SkewtapeError]] = {
     "invalid_request": InvalidRequestError,
     "unauthorized": AuthenticationError,
+    "lookup_rate_limited": AuthenticationError,
     "forbidden_plan": ForbiddenPlanError,
     "blocked": BlockedError,
     "not_found": NotFoundError,

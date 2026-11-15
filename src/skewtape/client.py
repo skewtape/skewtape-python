@@ -1,10 +1,14 @@
 """The facade: sk.markets, sk.events (and sk.events.get), sk.pairs, sk.fills,
-sk.candles, sk.resolutions, sk.fees, sk.venues and sk.download, over the
-generated client in skewtape._generated. Lists come back as Paginated:
-iterate for every item across pages, .pages() for the pages themselves,
-.first() for the first item. A 429 rate_limited is retried with the server's
+sk.candles, sk.resolutions, sk.fees, sk.venues, sk.download and sk.quote
+(skewtape.quote), over the generated client in skewtape._generated; sk.kalshi()
+is the optional live Kalshi client (skewtape.kalshi), apart from the API. Lists
+come back as Paginated: iterate for every item across pages, .pages() for the
+pages themselves, .first() for the first item. A 429 rate_limited is retried with the server's
 Retry-After; every other error, a quota_exceeded 429 included, is a
-SkewtapeError with the envelope's fields, raised at once.
+SkewtapeError with the envelope's fields, raised at once. sk.route builds an
+unsigned order with the developer's own code (skewtape.route) and sk.geoblock
+asks a venue's own geoblock check (skewtape.geoblock); neither sends the API
+key.
 """
 
 from __future__ import annotations
@@ -12,25 +16,31 @@ from __future__ import annotations
 import datetime as dt
 import os
 import time
-from collections.abc import Callable, Iterator
-from typing import Any, Generic, TypeVar
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
 import httpx
 
-from . import _generated
+from . import _generated, geoblock
 from ._generated.api.data import (
     get_market,
     get_matched_event,
     list_candles,
     list_fees,
+    list_bundles,
     list_fills,
     list_markets,
     list_matched_events,
     list_resolutions,
     list_venues,
+    post_download_url,
 )
 from ._generated.models import (
+    Bundle,
     Candle,
+    DownloadURL,
+    DownloadURLRequest,
     Fee,
     Fill,
     ListCandlesRes,
@@ -42,60 +52,17 @@ from ._generated.models import (
     Venue,
 )
 from ._generated.types import UNSET, Unset
-from .download import download_file, verify_checksums
-from .errors import ConfigurationError, NotFoundError, RateLimitError, SkewtapeError, error_from_response, retry_after_seconds
+from .download import _sha256_of, download_file, verify_checksums
+from .backtest import CANDLE_SECONDS, BacktestResult, Trade, run_backtest, settled_at
+from .errors import ConfigurationError, NotFoundError, RateLimitError, SkewtapeError, error_from_response
+from .kalshi import Kalshi
+from .paginated import Page, Paginated
+from .quote import Quote
+from .route import route
 from .version import __version__
 
 DEFAULT_BASE_URL = "https://api.skewtape.com"
 ENV_API_KEY = "SKEWTAPE_API_KEY"
-
-T = TypeVar("T")
-
-
-class Page(Generic[T]):
-    """One page of a list: its items and the cursor of the next page, None on
-    the last."""
-
-    def __init__(self, items: list[T], next_cursor: str | None):
-        self.items = items
-        self.next_cursor = next_cursor
-
-    def __iter__(self) -> Iterator[T]:
-        return iter(self.items)
-
-    def __len__(self) -> int:
-        return len(self.items)
-
-
-class Paginated(Generic[T]):
-    """A list the API pages: iterating yields every item, fetching each page
-    as the one before runs out. Nothing is fetched until it is iterated."""
-
-    def __init__(self, fetch: Callable[[str | None], Page[T]], keep: Callable[[T], bool] | None = None):
-        self._fetch = fetch
-        self._keep = keep
-
-    def pages(self) -> Iterator[Page[T]]:
-        """The pages as the API returns them; a client-side filter (markets
-        resolved=, pairs) applies to the items of each."""
-        cursor: str | None = None
-        while True:
-            page = self._fetch(cursor)
-            if self._keep is not None:
-                page = Page([item for item in page.items if self._keep(item)], page.next_cursor)
-            yield page
-            if not page.next_cursor:
-                return
-            cursor = page.next_cursor
-
-    def __iter__(self) -> Iterator[T]:
-        for page in self.pages():
-            yield from page.items
-
-    def first(self) -> T | None:
-        """The first item, or None when there is none."""
-        return next(iter(self), None)
-
 
 def _opt(value: Any) -> Any:
     return UNSET if value is None else value
@@ -274,11 +241,21 @@ class Candles(_Accessor):
 
 
 class Resolutions(_Accessor):
-    """sk.resolutions(venue=..., created_since=...) lists resolution events."""
+    """sk.resolutions(venue=..., market_id=[...], created_since=...) lists
+    resolution events, of up to 100 markets when market_id is given."""
 
-    def __call__(self, *, venue: str | None = None, created_since: dt.datetime | None = None, limit: int = 100) -> Paginated[Resolution]:
+    def __call__(
+        self,
+        *,
+        venue: str | None = None,
+        market_id: list[str] | None = None,
+        created_since: dt.datetime | None = None,
+        limit: int = 100,
+    ) -> Paginated[Resolution]:
         def fetch(cursor: str | None) -> Page[Resolution]:
-            parsed = self._sk._call(list_resolutions, venue=_opt(venue), created_since=_opt(_utc(created_since)), limit=limit, cursor=_opt(cursor))
+            parsed = self._sk._call(
+                list_resolutions, venue=_opt(venue), market_id=_opt(market_id), created_since=_opt(_utc(created_since)), limit=limit, cursor=_opt(cursor)
+            )
             return Page(parsed.data, parsed.next_cursor)
 
         return Paginated(fetch)
@@ -303,17 +280,220 @@ class Venues(_Accessor):
 
 
 class Downloads(_Accessor):
-    """sk.download(url, dest, sha256=...) fetches a bundle file, resuming a
-    partial download and checking its sha256; sk.download.verify(folder)
-    checks a bundle folder against its CHECKSUMS.sha256. The URL comes from
-    the dashboard today; an API-key route for it is a decision still open."""
+    """The History snapshot and the monthly deltas, file by file, with an API
+    key on the Builder or Pro plan (a History purchase downloads from the
+    dashboard):
+
+    - sk.download.bundles() lists the bundles the account may download, each
+      with its files' paths, sizes and sha256 (GET /v1/bundles);
+    - sk.download.url(bundle, path) is a file's link, valid for an hour and
+      logged against the account (POST /v1/downloads/{bundle}/url);
+    - sk.download.file(bundle, path, dest) fetches that link to dest,
+      resuming a partial download and checking the sha256;
+    - sk.download.bundle(bundle, folder) does that for every file of the
+      bundle, skipping the ones already there, then checks the folder
+      against its CHECKSUMS.sha256;
+    - sk.download(url, dest, sha256=...) fetches a link already in hand, such
+      as one the dashboard gave, and sk.download.verify(folder) checks a
+      folder.
+
+    A link carries no key: files are fetched with a plain HTTP client (client=
+    to pass one), so the file host never sees the API key. A key on Free or
+    History is a ForbiddenPlanError naming builder."""
 
     def __call__(self, url: str, dest: str | os.PathLike[str], *, sha256: str | None = None, on_progress: Callable[[int, int | None], None] | None = None):
         # A plain client: the file host must not see the API key.
         return download_file(url, dest, sha256=sha256, on_progress=on_progress)
 
+    def bundles(self) -> list[Bundle]:
+        return list(self._sk._call(list_bundles).bundles)
+
+    def url(self, bundle: str, path: str) -> DownloadURL:
+        return self._sk._call(post_download_url, bundle, body=DownloadURLRequest(path=path))
+
+    def file(
+        self,
+        bundle: str,
+        path: str,
+        dest: str | os.PathLike[str],
+        *,
+        sha256: str | None = None,
+        client: httpx.Client | None = None,
+        on_progress: Callable[[int, int | None], None] | None = None,
+    ) -> Path:
+        """Fetch one file of a bundle to dest. sha256 is the bundle's listing's
+        when not given (one more call). A dest already holding it is kept, and
+        no link is asked for."""
+        if sha256 is None:
+            sha256 = self._find(bundle, path).sha256
+        target = Path(dest)
+        if target.exists() and _sha256_of(target) == sha256.lower():
+            return target
+        return download_file(self.url(bundle, path).url, target, sha256=sha256, client=client, on_progress=on_progress)
+
+    def bundle(
+        self,
+        bundle: str,
+        folder: str | os.PathLike[str],
+        *,
+        client: httpx.Client | None = None,
+        on_progress: Callable[[str, int, int | None], None] | None = None,
+    ) -> Path:
+        """Fetch every file of a bundle into folder, at its path there, then
+        check the folder against the bundle's CHECKSUMS.sha256. A file already
+        there with its sha256 is kept, and no link is asked for, so a bundle
+        stopped halfway resumes. on_progress gets each file's path, the bytes
+        written and its size."""
+        root = Path(folder)
+        found = self._bundle(bundle)
+        for f in found.files:
+            dest = (root / f.path).resolve()
+            if not dest.is_relative_to(root.resolve()):
+                raise SkewtapeError(f"{bundle} lists {f.path}, a path outside the folder")
+            progress = None if on_progress is None else (lambda done, total, p=f.path: on_progress(p, done, total))
+            self.file(bundle, f.path, dest, sha256=f.sha256, client=client, on_progress=progress)
+        verify_checksums(root)
+        return root
+
     def verify(self, folder: str | os.PathLike[str]):
         return verify_checksums(folder)
+
+    def _bundle(self, bundle: str) -> Bundle:
+        for b in self.bundles():
+            if b.id == bundle:
+                return b
+        raise NotFoundError(f"{bundle} is not among the bundles this account may download", status=404)
+
+    def _find(self, bundle: str, path: str):
+        for f in self._bundle(bundle).files:
+            if f.path == path:
+                return f
+        raise NotFoundError(f"{bundle} lists no file {path}", status=404)
+
+
+class Backtests(_Accessor):
+    """sk.backtest(trades, as_of=...) replays trades the caller supplies and
+    gives their fee-aware P&L (skewtape.backtest.run_backtest, which this
+    feeds). It is arithmetic on history: it forecasts nothing, suggests no
+    trade and optimises nothing.
+
+    What it reads, unless passed in: the fee rows of the trades' venues; their
+    markets (fee_category and outcomes), and those markets' resolution
+    events, a request per 100 markets; and, with history fills (the default,
+    Builder and Pro) or candles (candle_res, 1h by default: any size on
+    Builder and Pro, Polymarket 1d only on Free and History), the window of
+    lookback (a day by default)
+    up to each trade without a price, and up to as_of for a market whose
+    resolutions do not settle it by then, per market. A candle window starts
+    a candle earlier, since a candle prices a time once it has ended. A
+    backtest whose trades have prices and whose markets are settled reads no
+    history. A window with no row at or before a trade's time is a
+    BacktestError price_missing: widen lookback or give the price."""
+
+    def __call__(
+        self,
+        trades: Any,
+        *,
+        as_of: dt.datetime | None = None,
+        history: str = "fills",
+        candle_res: str = "1h",
+        lookback: dt.timedelta = dt.timedelta(days=1),
+        void_payout: Any = None,
+        on_missing_fee: str = "error",
+        fees: Any = None,
+        markets: Any = None,
+        resolutions: Any = None,
+        fills: Any = None,
+        candles: Any = None,
+    ) -> BacktestResult:
+        if history not in ("fills", "candles", "none"):
+            raise ConfigurationError(f"history is fills, candles or none, not {history!r}")
+        if candle_res not in ("1m", "1h", "1d"):
+            raise ConfigurationError(f"candle_res is 1m, 1h or 1d, not {candle_res!r}")
+        parsed = [Trade.of(t) for t in trades]
+        when = _utc_now() if as_of is None else _as_time(as_of)
+        by_venue: dict[str, list[str]] = {}
+        for t in parsed:
+            ids = by_venue.setdefault(t.venue, [])
+            if t.market_id not in ids:
+                ids.append(t.market_id)
+        if fees is None:
+            fees = [row for venue in by_venue for row in self._sk.fees(venue=venue)]
+        if markets is None:
+            markets = []
+            for venue, ids in by_venue.items():
+                for start in range(0, len(ids), 100):
+                    markets.extend(self._sk.markets(venue=venue, market_id=ids[start : start + 100]))
+        if resolutions is None:
+            resolutions = []
+            for venue, ids in by_venue.items():
+                for start in range(0, len(ids), 100):
+                    resolutions.extend(self._sk.resolutions(venue=venue, market_id=ids[start : start + 100], limit=1000))
+        else:
+            # Read once: a generator would be empty after the first market,
+            # and a Paginated would fetch again for each.
+            resolutions = list(resolutions)
+        by_market: dict[tuple[Any, Any], list[Any]] = {}
+        for r in resolutions:
+            by_market.setdefault((_field(r, "venue"), _field(r, "market_id")), []).append(r)
+        if history != "none" and (fills if history == "fills" else candles) is None:
+            rows: list[Any] = []
+            bucket = dt.timedelta(seconds=CANDLE_SECONDS[candle_res]) if history == "candles" else dt.timedelta(0)
+            for venue, ids in by_venue.items():
+                for market_id in ids:
+                    times = [_utc(t.ts) if isinstance(t.ts, dt.datetime) else dt.datetime.fromisoformat(str(t.ts).replace("Z", "+00:00")) for t in parsed if t.venue == venue and t.market_id == market_id and t.price is None and t.notional_raw is None]
+                    if not settled_at(by_market.get((venue, market_id), []), when):
+                        times.append(when)
+                    for since, until in _windows(times, lookback + bucket):
+                        if history == "fills":
+                            rows.extend(self._sk.fills(venue=venue, market_id=market_id, since=since, until=until))
+                        else:
+                            rows.extend(self._sk.candles(res=candle_res, venue=venue, market_id=market_id, since=since, until=until))
+            if history == "fills":
+                fills = rows
+            else:
+                candles = rows
+        return run_backtest(
+            parsed,
+            as_of=when,
+            fees=fees,
+            markets=markets,
+            resolutions=resolutions,
+            fills=fills or (),
+            candles=candles or (),
+            prefer="candles" if history == "candles" else "fills",
+            void_payout=void_payout,
+            on_missing_fee=on_missing_fee,
+        )
+
+
+def _as_time(value: Any) -> dt.datetime:
+    """as_of as the backtest reads it: a datetime (UTC when naive) or an ISO
+    8601 string."""
+    if isinstance(value, dt.datetime):
+        return _utc(value)  # type: ignore[return-value]
+    if isinstance(value, str):
+        return _utc(dt.datetime.fromisoformat(value.replace("Z", "+00:00")))  # type: ignore[return-value]
+    raise ConfigurationError(f"as_of is a datetime or an ISO 8601 string, not {value!r}")
+
+
+def _field(row: Any, key: str) -> Any:
+    return row.get(key) if isinstance(row, dict) else getattr(row, key, None)
+
+
+def _windows(times: list[dt.datetime], lookback: dt.timedelta) -> list[tuple[dt.datetime, dt.datetime]]:
+    """The windows [t - lookback, t + 1 microsecond) up to each time, as the
+    API's exclusive to reads them (a row at t itself is in), overlapping
+    ones merged."""
+    tick = dt.timedelta(microseconds=1)
+    spans = sorted((_utc(t) - lookback, _utc(t) + tick) for t in times)  # type: ignore[operator]
+    merged: list[tuple[dt.datetime, dt.datetime]] = []
+    for start, end in spans:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
 
 
 class Skewtape:
@@ -364,6 +544,12 @@ class Skewtape:
         self.fees = Fees(self)
         self.venues = Venues(self)
         self.download = Downloads(self)
+        self.quote = Quote(self)
+        self.backtest = Backtests(self)
+        # sk.route and sk.geoblock work without the API: neither sends the key.
+        self.geoblock = geoblock
+
+    route = staticmethod(route)
 
     def _call(self, op: Any, *args: Any, **kwargs: Any) -> Any:
         """Run one generated operation: its request through the shared httpx
@@ -380,7 +566,9 @@ class Skewtape:
             if 200 <= response.status_code < 300:
                 return self._parse(op, response)
             err = error_from_response(response.status_code, response.headers, response.content)
-            if isinstance(err, RateLimitError) and attempt < self.max_retries:
+            # The TypeScript client's rule: a 429 that says rate_limited, or says
+            # nothing (a proxy's); a 429 with any other code is raised at once.
+            if isinstance(err, RateLimitError) and err.code in (None, "rate_limited") and attempt < self.max_retries:
                 attempt += 1
                 self._sleep(1.0 if err.retry_after is None else err.retry_after)
                 continue
@@ -399,8 +587,19 @@ class Skewtape:
             raise SkewtapeError(f"HTTP {response.status_code} with no body the client knows", status=response.status_code, request_id=request_id)
         return parsed
 
+    def kalshi(self, **options: Any) -> Kalshi:
+        """sk.kalshi() is the optional live Kalshi client, under the user's
+        own Kalshi membership (access_key= and private_key= sign its calls;
+        without them they are public requests). It calls Kalshi's host from
+        this machine and shares nothing with this client, not the API key:
+        Skewtape's Kalshi data ships from sk.markets, sk.fills, sk.candles and
+        sk.resolutions, under the Kalshi data licence; this is a reading of the
+        live venue beside it."""
+        return Kalshi(**options)
+
     def close(self) -> None:
         self._client.get_httpx_client().close()
+        self.quote.close()
 
     def __enter__(self) -> Skewtape:
         return self

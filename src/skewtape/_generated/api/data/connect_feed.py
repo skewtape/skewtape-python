@@ -40,7 +40,8 @@ def _parse_response(
         return response_401
 
     if response.status_code == 503:
-        response_503 = cast(Any, None)
+        response_503 = ErrorEnvelope.from_dict(response.json())
+
         return response_503
 
     if client.raise_on_unexpected_status:
@@ -120,7 +121,10 @@ def sync_detailed(
 
     Trades: one event per fill, up to 400 a second per venue, the rest of
     that second in one trades_batch. A fill can arrive twice: dedupe by
-    (venue, tx_hash, log_index). event_spread: a matched event's
+    (venue, tx_hash, log_index). A trade_withdrawn names a streamed trade
+    (limitless, myriad, predictfun) whose block a chain reorganisation
+    replaced without it: drop the trade with that identity. If its transaction is mined again, it
+    arrives as a new trade under its new identity. event_spread: a matched event's
     fee-adjusted spread, at most one event per matched event every five
     seconds.
 
@@ -227,7 +231,10 @@ def sync(
 
     Trades: one event per fill, up to 400 a second per venue, the rest of
     that second in one trades_batch. A fill can arrive twice: dedupe by
-    (venue, tx_hash, log_index). event_spread: a matched event's
+    (venue, tx_hash, log_index). A trade_withdrawn names a streamed trade
+    (limitless, myriad, predictfun) whose block a chain reorganisation
+    replaced without it: drop the trade with that identity. If its transaction is mined again, it
+    arrives as a new trade under its new identity. event_spread: a matched event's
     fee-adjusted spread, at most one event per matched event every five
     seconds.
 
@@ -329,7 +336,10 @@ async def asyncio_detailed(
 
     Trades: one event per fill, up to 400 a second per venue, the rest of
     that second in one trades_batch. A fill can arrive twice: dedupe by
-    (venue, tx_hash, log_index). event_spread: a matched event's
+    (venue, tx_hash, log_index). A trade_withdrawn names a streamed trade
+    (limitless, myriad, predictfun) whose block a chain reorganisation
+    replaced without it: drop the trade with that identity. If its transaction is mined again, it
+    arrives as a new trade under its new identity. event_spread: a matched event's
     fee-adjusted spread, at most one event per matched event every five
     seconds.
 
@@ -434,7 +444,10 @@ async def asyncio(
 
     Trades: one event per fill, up to 400 a second per venue, the rest of
     that second in one trades_batch. A fill can arrive twice: dedupe by
-    (venue, tx_hash, log_index). event_spread: a matched event's
+    (venue, tx_hash, log_index). A trade_withdrawn names a streamed trade
+    (limitless, myriad, predictfun) whose block a chain reorganisation
+    replaced without it: drop the trade with that identity. If its transaction is mined again, it
+    arrives as a new trade under its new identity. event_spread: a matched event's
     fee-adjusted spread, at most one event per matched event every five
     seconds.
 

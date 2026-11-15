@@ -1,0 +1,90 @@
+# Publish skewtape to PyPI on the vX.Y.Z tag that tape's release pushes here
+# (tape's release-sdks.yml and scripts/sdk-release.sh), by trusted
+# publishing: no token is stored anywhere. PyPI trusts this workflow file, in
+# this repository, in the pypi environment. The build job tests and builds
+# with no token in reach; only the publish job may ask GitHub for the OIDC
+# token, and it runs no code of the package's. This file is kept in the tape
+# repository (sdk/python/.github/workflows) and mirrored here by each
+# release: change it there.
+#
+# TODO(decision): Olivier adds the trusted publisher on PyPI (for a new
+# project, a pending publisher: project name skewtape, owner skewtape,
+# repository skewtape-python, workflow publish.yml, environment pypi), and
+# decides the package name. The licence is MIT (LICENSE, mirrored with the
+# package).
+
+name: publish
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.9.7"
+
+      # The release sets the version module from the same X.Y.Z it tags.
+      - name: The tag is the package's version
+        run: |
+          set -euo pipefail
+          want="${GITHUB_REF_NAME#v}"
+          got="$(sed -nE 's/^__version__ = "([^"]+)"$/\1/p' src/skewtape/version.py)"
+          if [ "${got}" != "${want}" ]; then
+            echo "::error::the tag is ${GITHUB_REF_NAME} but src/skewtape/version.py says ${got:-nothing}"
+            exit 1
+          fi
+
+      - name: Tests
+        run: uv run --locked --python 3.11 --group dev pytest -q
+
+      - name: Build the wheel and the sdist
+        run: uv build --out-dir dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish to PyPI
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/skewtape/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      # Attestations sign each file in the public Sigstore log, with this
+      # repository's name: only once the repository is public.
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: ${{ !github.event.repository.private }}

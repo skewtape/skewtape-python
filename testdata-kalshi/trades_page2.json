@@ -1,0 +1,41 @@
+{
+  "cursor": "",
+  "trades": [
+    {
+      "count_fp": "5.00",
+      "created_time": "2026-11-03T11:32:24.638419Z",
+      "is_block_trade": false,
+      "no_price_dollars": "0.5600",
+      "taker_book_side": "bid",
+      "taker_outcome_side": "yes",
+      "taker_side": "yes",
+      "ticker": "KXSAMPLE-26NOV05-A",
+      "trade_id": "00000000-0000-4000-8000-000000000006",
+      "yes_price_dollars": "0.4400"
+    },
+    {
+      "count_fp": "8.00",
+      "created_time": "2026-11-03T11:31:24.638419Z",
+      "is_block_trade": false,
+      "no_price_dollars": "0.5700",
+      "taker_book_side": "ask",
+      "taker_outcome_side": "no",
+      "taker_side": "no",
+      "ticker": "KXSAMPLE-26NOV05-A",
+      "trade_id": "00000000-0000-4000-8000-000000000007",
+      "yes_price_dollars": "0.4300"
+    },
+    {
+      "count_fp": "1.00",
+      "created_time": "2026-11-03T11:30:24.638419Z",
+      "is_block_trade": false,
+      "no_price_dollars": "0.5600",
+      "taker_book_side": "bid",
+      "taker_outcome_side": "yes",
+      "taker_side": "yes",
+      "ticker": "KXSAMPLE-26NOV05-A",
+      "trade_id": "00000000-0000-4000-8000-000000000008",
+      "yes_price_dollars": "0.4400"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "market": {
+    "can_close_early": true,
+    "close_time": "2026-11-20T17:00:00Z",
+    "created_time": "2026-11-01T09:00:00.000000Z",
+    "custom_strike": {
+      "sample_outcome": "A"
+    },
+    "early_close_condition": "This market may close early once the sample event is reported.",
+    "event_ticker": "KXSAMPLE-26NOV05",
+    "exchange_index": 0,
+    "expected_expiration_time": "2026-11-06T17:00:00Z",
+    "expiration_time": "2026-11-20T17:00:00Z",
+    "expiration_value": "",
+    "last_price_dollars": "0.4400",
+    "latest_expiration_time": "2026-11-20T17:00:00Z",
+    "market_type": "binary",
+    "no_ask_dollars": "0.5800",
+    "no_bid_dollars": "0.5500",
+    "no_sub_title": "Not outcome A",
+    "notional_value_dollars": "1.0000",
+    "occurrence_datetime": "2026-11-06T17:00:00Z",
+    "open_interest_fp": "120.00",
+    "open_time": "2026-11-01T09:01:00Z",
+    "previous_price_dollars": "0.4400",
+    "previous_yes_ask_dollars": "0.4500",
+    "previous_yes_bid_dollars": "0.4200",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+      {
+        "end": "1.0000",
+        "start": "0.0000",
+        "step": "0.0100"
+      }
+    ],
+    "result": "",
+    "rules_primary": "If outcome A is reported for the sample event of Nov 5, 2026, the market resolves to Yes.",
+    "rules_secondary": "If the sample event is not reported by the close, the market resolves to No. This is a fixture for the Skewtape SDK tests, not a Kalshi market.",
+    "settlement_bounds_type": "default",
+    "settlement_timer_seconds": 1800,
+    "status": "active",
+    "strike_type": "structured",
+    "ticker": "KXSAMPLE-26NOV05-A",
+    "title": "Sample outcome A",
+    "updated_time": "2026-11-03T09:51:00.250000Z",
+    "volume_24h_fp": "310.00",
+    "volume_fp": "310.00",
+    "yes_ask_dollars": "0.4500",
+    "yes_ask_size_fp": "25.00",
+    "yes_bid_dollars": "0.4200",
+    "yes_bid_size_fp": "40.00",
+    "yes_sub_title": "Outcome A"
+  }
+}

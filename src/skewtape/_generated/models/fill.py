@@ -38,7 +38,8 @@ class Fill:
             1.2.0 are clob. Example: clob.
         notional_raw (int): Exact notional in venue raw units. Example: 14500000.
         price (float | None): Derived convenience price equal to notional_raw divided by size_raw.
-            Null when the data policy withholds it (blocked is true).
+            The REST API does not withhold it today. It is nullable so that a
+            data policy rule can withhold it later, with blocked true.
              Example: 0.58.
         schema_version (str): Data schema version for this row. Example: 1.2.0.
         side (FillSide): Buy or sell from the taker view. Example: buy.

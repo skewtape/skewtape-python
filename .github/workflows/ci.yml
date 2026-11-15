@@ -1,0 +1,41 @@
+# skewtape-python's tests on every push to main and every pull request: the
+# client against a mock API from testdata/, on the floor Python (3.11) and
+# the newest. This file is kept in the tape repository
+# (sdk/python/.github/workflows) and mirrored here by each release
+# (scripts/sdk-release.sh): change it there.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.9.7"
+
+      - name: Tests
+        run: uv run --locked --python "${{ matrix.python }}" --group dev pytest -q

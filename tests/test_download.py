@@ -86,3 +86,88 @@ def test_verify_checksums_refuses_paths_that_leave_the_folder(tmp_path: Path) ->
     (tmp_path / "sub" / "a.parquet").write_bytes(b"x")
     (tmp_path / "CHECKSUMS.sha256").write_text(f"{sha256(b'x')}  sub/a.parquet\n")
     assert [p.name for p in skewtape.verify_checksums(tmp_path)] == ["a.parquet"]
+
+
+def test_a_part_longer_than_the_file_starts_over(api: MockAPI, tmp_path: Path) -> None:
+    # The file at the URL was rebuilt smaller, or the .part is another file's:
+    # the 416's size is not what the .part holds, so the download starts over.
+    content = b"the rebuilt, shorter file"
+    api.files["/files/r.bin"] = content
+    client = httpx.Client(transport=api.transport())
+    (tmp_path / "r.bin.part").write_bytes(b"x" * 100)
+    got = skewtape.download_file("https://files.example/files/r.bin", tmp_path / "r.bin", client=client)
+    assert got.read_bytes() == content
+    assert not (tmp_path / "r.bin.part").exists()
+    ranged, plain = api.requests[-2:]
+    assert ranged.headers["Range"] == "bytes=100-" and "Range" not in plain.headers
+
+
+def _bundle(api: MockAPI, files: dict[str, bytes]) -> None:
+    """A delta whose files, CHECKSUMS.sha256 among them, are on the file host."""
+    lines = [f"{sha256(c)}  {p}" for p, c in files.items()]
+    files = {**files, "CHECKSUMS.sha256": ("\n".join(lines) + "\n").encode()}
+    api.bundles = [
+        {
+            "id": "skewtape-delta-2026-11",
+            "name": "Delta 2026-11",
+            "description": "Changes from the October snapshot.",
+            "files": [{"path": p, "bytes": len(c), "sha256": sha256(c)} for p, c in files.items()],
+        }
+    ]
+    for p, c in files.items():
+        api.files[f"/skewtape-delta-2026-11/{p}"] = c
+
+
+def test_download_bundle_by_key(sk: skewtape.Skewtape, api: MockAPI, tmp_path: Path) -> None:
+    files = {"manifest.json": b"{}", "changes/markets.parquet": b"m" * 300}
+    _bundle(api, files)
+    plain = httpx.Client(transport=api.transport())
+    [b] = sk.download.bundles()
+    assert b.id == "skewtape-delta-2026-11"
+    seen: list[str] = []
+    got = sk.download.bundle("skewtape-delta-2026-11", tmp_path, client=plain, on_progress=lambda p, done, total: seen.append(p))
+    assert got == tmp_path
+    assert (tmp_path / "changes" / "markets.parquet").read_bytes() == b"m" * 300
+    assert sorted(p for _, p in api.links) == ["CHECKSUMS.sha256", "changes/markets.parquet", "manifest.json"]
+    assert "changes/markets.parquet" in seen
+    for r in api.requests:
+        if r.url.host == "files.example":
+            assert "X-API-Key" not in r.headers, "the file host never sees the key"
+        else:
+            assert r.headers["X-API-Key"] == "st_test_key"
+    # Run again: every file is there with its sha256, so no link is asked for.
+    before = len(api.links)
+    sk.download.bundle("skewtape-delta-2026-11", tmp_path, client=plain)
+    assert len(api.links) == before
+
+
+def test_download_file_by_key(sk: skewtape.Skewtape, api: MockAPI, tmp_path: Path) -> None:
+    _bundle(api, {"changes/markets.parquet": b"x" * 10})
+    plain = httpx.Client(transport=api.transport())
+    dest = sk.download.file("skewtape-delta-2026-11", "changes/markets.parquet", tmp_path / "m.parquet", client=plain)
+    assert dest.read_bytes() == b"x" * 10
+    assert api.links == [("skewtape-delta-2026-11", "changes/markets.parquet")]
+    link = sk.download.url("skewtape-delta-2026-11", "changes/markets.parquet")
+    assert link.url == "https://files.example/skewtape-delta-2026-11/changes/markets.parquet"
+    with pytest.raises(skewtape.NotFoundError, match="lists no file nope.parquet"):
+        sk.download.file("skewtape-delta-2026-11", "nope.parquet", tmp_path / "n", client=plain)
+    with pytest.raises(skewtape.NotFoundError, match="not among the bundles"):
+        sk.download.bundle("skewtape-history-2026-11", tmp_path, client=plain)
+
+
+def test_download_bundle_refuses_a_path_outside_the_folder(sk: skewtape.Skewtape, api: MockAPI, tmp_path: Path) -> None:
+    _bundle(api, {"../escape.bin": b"no"})
+    with pytest.raises(skewtape.SkewtapeError, match="a path outside the folder"):
+        sk.download.bundle("skewtape-delta-2026-11", tmp_path / "b", client=httpx.Client(transport=api.transport()))
+    assert not (tmp_path / "escape.bin").exists()
+    assert api.links == []
+
+
+def test_download_by_key_below_builder(sk: skewtape.Skewtape, api: MockAPI) -> None:
+    api.errors["/v1/bundles"] = (
+        403,
+        {"error": {"code": "forbidden_plan", "message": "Downloads with an API key need the builder plan; a History purchase downloads from the dashboard.", "docs_url": "", "request_id": "req_403", "plan": "builder"}},
+    )
+    with pytest.raises(skewtape.ForbiddenPlanError) as info:
+        sk.download.bundles()
+    assert info.value.plan == "builder"

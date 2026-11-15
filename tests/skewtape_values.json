@@ -1,0 +1,11 @@
+{
+  "_about": "The SDK must hold no Skewtape value (ADR-0016, ARCHITECTURE 13.4): no builder code, fee account or address of Skewtape's, and no default code. test_no_skewtape_values scans the package source: every hex address (20 bytes) or code (32 bytes) and every base58 Solana address in it must be in allowed, a venue's own contract named with its source, or all zeros; and no denied value may appear anywhere. denied lists Skewtape's own values: none exists while F3 is blocked, so it holds only the name spelled as a code. Add one here the day Skewtape has one.",
+  "denied": [
+    {"value": "736b657774617065", "what": "\"skewtape\" in hex, the start of a vanity builder code"}
+  ],
+  "allowed": [
+    {"value": "0xE111180000d2663C0091e4f400237545B87B996B", "what": "Polymarket CTF Exchange (V2 order domain, version 2)", "source": "https://docs.polymarket.com/resources/contracts.md"},
+    {"value": "0xe2222d279d744050d28e00520010520000310F59", "what": "Polymarket Neg Risk CTF Exchange (version 2)", "source": "https://docs.polymarket.com/resources/contracts.md"},
+    {"value": "0xe3333700cA9d93003F00f0F71f8515005F6c00Aa", "what": "Polymarket Protocol V2 Exchange, proxy (version 3)", "source": "https://docs.polymarket.com/resources/contracts.md"}
+  ]
+}

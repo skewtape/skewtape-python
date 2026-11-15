@@ -204,6 +204,34 @@
       "want_fee_raw": 0
     },
     {
+      "name": "quadratic_minimum_raises_to_quarter",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000,
+        "round_step_micros": 10
+      },
+      "min_fee_micros": 250000,
+      "decimals": 6,
+      "size_raw": 10000000,
+      "notional_raw": 5000000,
+      "want_fee_raw": 250000
+    },
+    {
+      "name": "quadratic_minimum_unchanged_above_quarter",
+      "formula": "quadratic",
+      "rounding": "down",
+      "taker_params": {
+        "rate_micros": 40000,
+        "round_step_micros": 10
+      },
+      "min_fee_micros": 250000,
+      "decimals": 6,
+      "size_raw": 100000000,
+      "notional_raw": 50000000,
+      "want_fee_raw": 1000000
+    },
+    {
       "name": "quadratic_crypto_100_shares_at_0.50",
       "formula": "quadratic",
       "rounding": "down",

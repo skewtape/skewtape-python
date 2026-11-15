@@ -13,8 +13,8 @@ T = TypeVar("T", bound="VenueCoverage")
 
 @_attrs_define
 class VenueCoverage:
-    """How many of the venue's closed markets carry a final resolution, and when that was last counted. Null when it has
-    not been counted yet.
+    """How many of the venue's closed markets carry a final resolution, and when that was last counted. Absent until it has
+    been counted.
 
         Attributes:
             closed_markets (int | None): Closed markets counted for resolution coverage. Example: 41230.

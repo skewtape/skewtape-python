@@ -27,7 +27,7 @@ class Venue:
         key (str): Venue key, as the venue query parameters take it. Example: polymarket.
         rights (list[VenueKindRights]): The rights and earliest history of each kind of data.
         coverage (VenueCoverage | Unset): How many of the venue's closed markets carry a final resolution, and when that
-            was last counted. Null when it has not been counted yet.
+            was last counted. Absent until it has been counted.
     """
 
     beta: bool

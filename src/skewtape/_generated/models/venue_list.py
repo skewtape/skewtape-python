@@ -19,9 +19,13 @@ class VenueList:
     """
     Attributes:
         data (list[Venue]):
+        geoblock_policy (str): The name of the data policy in force for every request:
+            embedded is the one the data rights page describes.
+             Example: embedded.
     """
 
     data: list[Venue]
+    geoblock_policy: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -30,11 +34,14 @@ class VenueList:
             data_item = data_item_data.to_dict()
             data.append(data_item)
 
+        geoblock_policy = self.geoblock_policy
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
                 "data": data,
+                "geoblock_policy": geoblock_policy,
             }
         )
 
@@ -52,8 +59,11 @@ class VenueList:
 
             data.append(data_item)
 
+        geoblock_policy = d.pop("geoblock_policy")
+
         venue_list = cls(
             data=data,
+            geoblock_policy=geoblock_policy,
         )
 
         venue_list.additional_properties = d

@@ -15,6 +15,7 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     *,
     venue: str | Unset = UNSET,
+    market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -23,6 +24,12 @@ def _get_kwargs(
     params: dict[str, Any] = {}
 
     params["venue"] = venue
+
+    json_market_id: list[str] | Unset = UNSET
+    if not isinstance(market_id, Unset):
+        json_market_id = market_id
+
+    params["market_id"] = json_market_id
 
     json_created_since: str | Unset = UNSET
     if not isinstance(created_since, Unset):
@@ -98,17 +105,19 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     venue: str | Unset = UNSET,
+    market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | ResolutionList]:
     """List resolution events
 
-     Resolution events in (venue, market_id, seq) order. Filter by venue
-    and created_since.
+     Resolution events in (venue, market_id, seq) order. Filter by venue,
+    up to 100 market_id values, and created_since.
 
     Args:
         venue (str | Unset):
+        market_id (list[str] | Unset):
         created_since (datetime.datetime | Unset):
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -123,6 +132,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         venue=venue,
+        market_id=market_id,
         created_since=created_since,
         limit=limit,
         cursor=cursor,
@@ -139,17 +149,19 @@ def sync(
     *,
     client: AuthenticatedClient,
     venue: str | Unset = UNSET,
+    market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | ResolutionList | None:
     """List resolution events
 
-     Resolution events in (venue, market_id, seq) order. Filter by venue
-    and created_since.
+     Resolution events in (venue, market_id, seq) order. Filter by venue,
+    up to 100 market_id values, and created_since.
 
     Args:
         venue (str | Unset):
+        market_id (list[str] | Unset):
         created_since (datetime.datetime | Unset):
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -165,6 +177,7 @@ def sync(
     return sync_detailed(
         client=client,
         venue=venue,
+        market_id=market_id,
         created_since=created_since,
         limit=limit,
         cursor=cursor,
@@ -175,17 +188,19 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     venue: str | Unset = UNSET,
+    market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | ResolutionList]:
     """List resolution events
 
-     Resolution events in (venue, market_id, seq) order. Filter by venue
-    and created_since.
+     Resolution events in (venue, market_id, seq) order. Filter by venue,
+    up to 100 market_id values, and created_since.
 
     Args:
         venue (str | Unset):
+        market_id (list[str] | Unset):
         created_since (datetime.datetime | Unset):
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -200,6 +215,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         venue=venue,
+        market_id=market_id,
         created_since=created_since,
         limit=limit,
         cursor=cursor,
@@ -214,17 +230,19 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     venue: str | Unset = UNSET,
+    market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | ResolutionList | None:
     """List resolution events
 
-     Resolution events in (venue, market_id, seq) order. Filter by venue
-    and created_since.
+     Resolution events in (venue, market_id, seq) order. Filter by venue,
+    up to 100 market_id values, and created_since.
 
     Args:
         venue (str | Unset):
+        market_id (list[str] | Unset):
         created_since (datetime.datetime | Unset):
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -241,6 +259,7 @@ async def asyncio(
         await asyncio_detailed(
             client=client,
             venue=venue,
+            market_id=market_id,
             created_since=created_since,
             limit=limit,
             cursor=cursor,

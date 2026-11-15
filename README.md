@@ -22,8 +22,10 @@ for event in sk.events(min_confidence=0.9, resolution_equal=True):
 
 event = sk.events.get("st_evt_00412")
 
-# Markets of one venue; lists page themselves, iterate for every item.
-for market in sk.markets(venue="kalshi"):
+# Markets of one venue. Iterating a list reads every page, one call each
+# against your plan's monthly calls, so this reads the first page only.
+page = next(sk.markets(venue="kalshi").pages())
+for market in page:
     print(market.market_id, market.status, market.fee_category)
 
 # Fills of a matched event over a dated window (maker legs by default).
@@ -43,8 +45,130 @@ pairs = list(sk.pairs(min_confidence=0.9))
 The quickstart above is run against a mock API by the package's tests, so it stays current.
 
 - Every list (`markets`, `events`, `pairs`, `fills`, `candles`, `resolutions`, `fees`) returns a `Paginated`: iterate for every item across pages, `.pages()` for the pages, `.first()` for the first item. Nothing is fetched until you iterate. `markets(resolved=...)` filters on the client, so every page is still fetched: pass a venue or market ids with it.
-- A `429 rate_limited` is retried with the server's `Retry-After` (three times by default, `max_retries=`). A `429 quota_exceeded` raises `QuotaExceededError` at once, with `resets_at` and `upgrade_url`. Any other error raises a `SkewtapeError` subclass (`AuthenticationError`, `ForbiddenPlanError` with `.plan`, `BlockedError` with `.block_reason_code`, `NotFoundError`, `RateLimitError`, `QuotaExceededError`, `ServerError`), carrying the API's `code`, `message`, `docs_url` and `request_id`.
-- `sk.download(url, dest, sha256=...)` fetches a bundle file, resuming a partial download and checking its sha256; `sk.download.verify(folder)` checks a bundle folder against its `CHECKSUMS.sha256`.
+- A `429 rate_limited`, or a `429` with no error body as a proxy sends, is retried with the server's `Retry-After` (three times by default, `max_retries=`). A `429 lookup_rate_limited` (too many invalid keys from your address) raises `AuthenticationError` at once: fix the key. A `429 quota_exceeded` raises `QuotaExceededError` at once, with `resets_at` and `upgrade_url`. Any other error raises a `SkewtapeError` subclass (`AuthenticationError`, `ForbiddenPlanError` with `.plan`, `BlockedError` with `.block_reason_code`, `NotFoundError`, `RateLimitError`, `QuotaExceededError`, `ServerError`), carrying the API's `code`, `message`, `docs_url` and `request_id`.
+- `sk.download.bundles()` lists the History snapshots and monthly deltas your account may download, and `sk.download.bundle(bundle_id, folder)` fetches one whole, resuming a partial download, checking each file's sha256 and the folder's `CHECKSUMS.sha256`; `sk.download.file(bundle_id, path, dest)` fetches one file. They need a key on the Builder or Pro plan (a History purchase downloads from the dashboard), and the file host never sees the key. `sk.download(url, dest, sha256=...)` fetches a link you already hold; `sk.download.verify(folder)` checks a folder.
 - Withheld fields read `None` with `blocked` true and `block_reason_code` on the row: see [Data rights and geoblocking](https://docs.skewtape.com/rights).
+- `sk.quote(event_id, outcome=..., side=..., size=...)` is the best venue, or split across venues, for a size of one outcome of a matched event once each venue's taker fee is counted ([Quotes](https://docs.skewtape.com/quote)). It places nothing. One metered call reads the quote context; the books are read from each venue, from your machine, by a client that never carries your key. Amounts are integers in millionths (`net_micros`, `net_avg_price_micros`, ...). A venue that cannot be reached is left out and named in `skipped`, and none reachable raises `VenueUnreachableError`; members that do not resolve alike raise `RuleMismatchError` unless `allow_rule_mismatch=True`; a venue whose fee is unknown (no fee row, or one the data policy withholds) is never compared with one whose fee is known: when a venue whose fee is known can fill some of the size, it is left out of the plan, quoted alone in `venues` before fees, and `warnings` says so (otherwise they are compared before fees, and `warnings` says the fee is not counted). Kalshi's book is Kalshi's public orderbook, read with no key (a `kalshi_dflow` member waits for DFlow access and is left out); any venue's reader can be replaced in `book_readers`.
 
-`skewtape._generated` is generated from the public OpenAPI document and never edited by hand; the facade above is this package. The version's major and minor follow the API's version.
+```python
+# The best venue, or split, for 100 contracts of "yes" once each taker fee is
+# counted: one metered call, then each venue's book. It places nothing.
+q = sk.quote("st_evt_00412", outcome="yes", side="buy", size=100)
+print(q.plan, q.filled_micro, q.net_avg_price_micros, [(leg.venue, leg.size_micro) for leg in q.legs])
+for skip in q.skipped:
+    print("left out:", skip.venue, skip.reason, skip.detail)
+for warning in q.warnings:
+    print("warning:", warning)
+```
+
+## Backtest: fee-aware P&L on the record
+
+`sk.backtest(trades)` replays trades you supply over the history Skewtape records and gives their P&L before and after fees. It is arithmetic on history: it forecasts nothing, suggests no trade and optimises nothing.
+
+```python
+# Two trades on a real Kalshi market that resolved yes on 3 Nov 2026; the prices are illustrative, not the market's.
+trades = [
+    {"venue": "kalshi", "market_id": "KXKBORFI-26NOV030430SAMKTW-Y", "token_id": "yes", "side": "buy", "ts": "2026-11-02T10:00:00Z", "size": "100", "price": "0.40"},
+    {"venue": "kalshi", "market_id": "KXKBORFI-26NOV030430SAMKTW-Y", "token_id": "yes", "side": "sell", "ts": "2026-11-02T20:00:00Z", "size": "30", "price": "0.62"},
+]
+result = sk.backtest(trades, as_of=datetime(2026, 11, 4, tzinfo=timezone.utc))
+print(result.totals.pnl, result.totals.pnl_before_fees, result.totals.fees)
+for position in result.positions:
+    print(position.token_id, position.status, position.outcome, position.pnl_raw)
+```
+
+- **Prices.** A trade carries `price` (0 to 1) or an exact `notional_raw`, or neither: then the last fill (`history="fills"`, the default, Builder and Pro) or candle (`history="candles"`, `candle_res=`, `1h` by default; any size on Builder and Pro, Polymarket `1d` only on Free and History) at or before its time prices it. A candle prices a time only once its bucket has ended. `lookback` (a day by default) is how far back it looks, a candle more for candles. An open position at `as_of` is marked the same way. Trades that all carry a price, on markets resolved by `as_of`, read no fills or candles, so they run on every plan.
+- **What it reads.** The fee rows of the trades' venues, their markets and those markets' resolutions (a request per 100 markets), and the history windows above. Pass any of them (`fees=`, `markets=`, `resolutions=`, `fills=`, `candles=`) to read nothing for it.
+- **Fees.** The schedule row in force for the market's `fee_category` at the trade's time, as on [Fees](https://docs.skewtape.com/fees); `role="maker"` pays the maker fee where the venue charges one. A trade no row covers is refused, and the error names it. Where the data policy withholds a market's `fee_category` (the market row reads `blocked` true), give it on the trade (`fee_category=`), or pass `on_missing_fee="zero"` to count the fee as zero with a warning.
+- **Value.** At `as_of` (now by default), each position is worth what its market resolved to (1 a share for the outcome it resolved to, 0 for the other), or, still open, the last price on record. A market whose current word is a reversal (it resolved, then the venue's word changed) is valued as open, at the last price on record, so it needs the history read on its window. A voided market is valued only with `void_payout=`, since what a venue pays on a void is its rule. Nothing after `as_of` is read.
+- **Exact.** Amounts are integers in raw units (`totals.decimals`), prices exact fractions; `run_backtest(...)` is the same arithmetic over data you pass in, with no request. `conformance/backtest.json` pins it; the TypeScript SDK passes the same vectors, and every fee in them is checked against Skewtape's own fee code. `taker_fee_raw`, `maker_fee_raw` and `select_fee_row` are exported for fills you price yourself.
+
+## Kalshi, live and optional
+
+Skewtape's Kalshi data (markets, fills, candles, resolutions) comes from the calls above, under the Kalshi data licence. `sk.kalshi()` is something else: an optional live client that calls Kalshi's Trade API from your machine, under your own Kalshi membership, for a reading of the live venue beside that history. It is read only, writes nothing to disk, and never talks to a Skewtape host.
+
+```python
+kalshi = sk.kalshi()  # public requests; with your own key: sk.kalshi(access_key=key_id, private_key=pem)
+
+# The live Kalshi markets of a matched event, found by the ticker its kalshi
+# and kalshi_dflow members share.
+event = sk.events.get("st_evt_00412")
+for market in kalshi.markets_for(event):
+    print(market.ticker, market.status, market.yes_bid_dollars, market.yes_ask_dollars)
+
+book = kalshi.orderbook("KXKBORFI-26NOV030430SAMKTW-Y", depth=5)
+print(book.best_yes_bid, book.best_no_bid)
+
+for trade in kalshi.trades(ticker="KXKBORFI-26NOV030430SAMKTW-Y", since=since):
+    print(trade.created_time, trade.taker_outcome_side, trade.yes_price_dollars, trade.count_fp)
+
+sticks = kalshi.candlesticks("KXKBORFI-26NOV030430SAMKTW-Y", period="1h", since=since)
+```
+
+- `kalshi.markets(status=, series_ticker=, event_ticker=, tickers=)`, `kalshi.market(ticker)`, `kalshi.trades(ticker=, since=, until=)`, `kalshi.orderbook(ticker, depth=)` and `kalshi.candlesticks(ticker, period=, since=, until=)` (`1m`, `1h` or `1d`; a Kalshi `1d` stick is a New York day). `kalshi.tickers(event)` and `kalshi.markets_for(event)` read a matched event's `kalshi` and `kalshi_dflow` members, whose `market_id` is the Kalshi ticker.
+- Prices and counts are Kalshi's own strings; every row keeps the whole JSON object in `.raw`.
+- Kalshi serves older trades and settled markets from its `/historical` routes, past a cutoff that moves, and this client does not call them: for that history use `sk.fills` and `sk.markets`.
+- Your key goes in the arguments, from wherever you keep it; the client reads no environment variable. With one, every request is signed as Kalshi's docs describe (Ed25519 or RSA; `pip install 'skewtape[kalshi]'` brings the signing) and counts against your account's rate-limit tier. Without one the calls are public requests. Kalshi's terms and rate limits apply to them, not your Skewtape plan.
+- A `429` is retried with a backoff (0.5, 1 and 2 seconds); any other error raises `KalshiError`, a `SkewtapeError` with Kalshi's `code`, `message` and `details`.
+
+## Notebooks
+
+`notebooks/01_parity_spread.ipynb` measures the cross-venue parity spread on the free sample: for the members of a matched event that resolve alike, how far a Yes on one venue and a No on another stray from the one dollar they pay together, hour by hour, before and after each venue's taker fee. It reads the sample's Parquet files with pandas and makes no network call. The sample is not published yet ([docs.skewtape.com/history](https://docs.skewtape.com/history)); once it is, each sample ships the notebook too: unzip it and run the notebook there, or point `SKEWTAPE_SAMPLE_DIR` at the folder.
+
+Two more read a History snapshot (the History plan's files, not open yet), with pandas and DuckDB, and make no network call. Run them in the snapshot's folder, or point `SKEWTAPE_HISTORY_DIR` at it:
+
+- `notebooks/02_longshot_pattern.ipynb`: price and outcome. Every trade in a market with a known result, in ten-cent price bins, with how often its token paid, after Qin and Yang (arXiv 2606.04217, Table 3).
+- `notebooks/03_maker_rebates.ipynb`: the fee table's maker rebates and maker fees, applied to every trade by venue, fee category and month, and the fee a venue reports set against the schedule's.
+
+They describe what happened in the data; they are not forecasts. `pip install pandas pyarrow matplotlib duckdb notebook` runs all three.
+
+`notebooks/charts.py` draws the website's three static charts from an unzipped bundle with this package: the parity spread of one matched event over time, a question two venues list under different rules, and the fee impact on a simple backtest. Each is an SVG and a PNG with the bundle's date in the image, and `charts.json` gives its caption and the code that draws it. It checks the bundle against its checksums, prices fees with the SDK's fee arithmetic, and makes no network call: `pip install skewtape pandas pyarrow matplotlib`, then `python notebooks/charts.py <unzipped bundle> <output folder>`. It holds every title, caption and rule note to the copy rules and stops on a break; `--title EVENT_ID=TEXT` and `--rule-note TEXT` replace the text.
+
+`skewtape._generated` is generated from the public OpenAPI document and never edited by hand; the facade above is this package. `AGENTS.md` tells a coding agent how to use it. The version's major and minor follow the API's version.
+
+## Routing an order with your own code
+
+`skewtape.route(...)` (also `sk.route`) builds an unsigned order and stops there: it never signs, never sends, never takes a private key, and needs no Skewtape key. The builder code or fee it carries is yours; omit it and the order carries none. The package holds no Skewtape code or account, and a test keeps it that way.
+
+```python
+import skewtape
+
+# Polymarket: a V2 order to sign as EIP-712 typed data. exchange is the book's
+# ("ctf", "neg_risk" or "protocol_v2"); tick_size is the book's tick.
+order = skewtape.route(
+    venue="polymarket", exchange="ctf", token_id="71321045679252212594626385532706912750332728571942532289631379312455583992563",
+    side="BUY", price="0.52", size="10", tick_size="0.01", maker=your_address,
+    builder=your_builder_code,  # optional: your bytes32 code from your Polymarket profile
+)
+signature = your_signer(order.typed_data)  # your wallet signs; the SDK never sees a key
+body = order.post_body(signature=signature, owner=your_clob_api_key_id)  # POST /order, with your CLOB credentials
+
+# DFlow (tokenized Kalshi outcome tokens): the GET /order request that returns
+# the unsigned transaction, with your fee and fee account.
+request = skewtape.route(
+    venue="kalshi_dflow", input_mint=usdc_mint, output_mint=outcome_mint, amount=25_000_000,
+    user_public_key=your_users_wallet, platform_fee_scale=50, fee_account=your_fee_token_account,
+)
+# GET request.full_url with your own DFlow key in the request.api_key_header header.
+
+# Hyperliquid HIP-4 outcomes: an order on side 0 or 1 of an outcome (coin
+# "#960" is outcome 96, side 0), signed by the key that trades (an API wallet).
+hl = skewtape.route(
+    venue="hyperliquid", outcome=96, side=0, is_buy=False, price="0.55", size="20",
+    builder=your_builder_address, builder_fee=10,  # optional, yours: 10 is 1 basis point
+)
+body = hl.post_body(your_api_wallet_signer(hl.typed_data))  # POST to hl.exchange_url
+
+# Once per builder, the user's main wallet approves your maximum fee.
+approval = skewtape.hyperliquid_approve_builder_fee(builder=your_builder_address, max_fee_rate="0.01%", signature_chain_id=42161)
+# The wallet signs approval.typed_data; a signer that signs a hash signs approval.digest.
+```
+
+- **Polymarket:** the order is the V2 `Order` (salt, maker, signer, tokenId, makerAmount, takerAmount, side, signatureType, timestamp, metadata, builder), on the exchange's EIP-712 domain: "Polymarket CTF Exchange", version "2" for `ctf` and `neg_risk`, "3" for a Protocol V2 book (`protocol_v2`), Polygon. Amounts follow Polymarket's rounding by tick size. A limit order (`GTC`, `GTD` with `expiration` in Unix seconds) and a market SELL (`FOK`, `FAK`) take `size` in shares; a market BUY takes `amount`, the USD to spend, with `price` the most you pay. `signature_type` is `EOA` (the default; `signer` is the maker), `POLY_PROXY` or `POLY_GNOSIS_SAFE` (pass `signer`). A Deposit Wallet order (`POLY_1271`) is signed through an ERC-7739 wrapper this builder does not produce. Builder fee rates are set on your Polymarket profile, not in the order.
+- **DFlow:** `platform_fee_scale` is DFlow's fee for a prediction market swap, 0 to 999 in thousandths; `platform_fee_bps` its fixed spot fee. Either needs `fee_account`, your token account for the fee mint, which must exist before the trade.
+- **Hyperliquid (HIP-4 outcomes):** the order is an L1 action, signed as a "phantom agent" on the EIP-712 domain "Exchange", chain 1337, so it is signed by a key you hold (usually an API wallet your user approved), not a browser wallet on its own chain. `builder` and `builder_fee` (tenths of a basis point, at most 1000) are yours, both or neither; your user first approves your maximum fee with their main wallet (`hyperliquid_approve_builder_fee`). Prices have at most 5 significant figures and 8 decimals less `sz_decimals` (pass it if you have it: the docs do not give one for outcomes); `tif` is `Gtc`, `Ioc` or `Alo`; `nonce` is now in milliseconds by default. Hyperliquid's HIP-4 page says outcome fees are zero for testing and builders earn on sell orders, its fees page that fees are charged on closing or settling: the order is the same either way.
+- **Your users are your responsibility:** who may trade on which venue, from where, under which terms. `skewtape.geoblock.polymarket()` asks Polymarket whether it would take orders from this machine's network location: `status` is `"allowed"`, `"blocked"` or `"unknown"`, and any failure (network, timeout, an unexpected reply) is `"unknown"`, never `"allowed"`. It is one indication, not a licence.
+
+## Licence
+
+MIT, copyright 2026 Blockbrainers SAS (Skewtape): see [LICENSE](LICENSE).
