@@ -25,6 +25,11 @@ dependencies = [
 kalshi = [
   "cryptography>=42",
 ]
+# sk.stream reads the live feed over a WebSocket; the REST calls do not.
+# 15 is the first whose threading client sends keepalive pings.
+stream = [
+  "websockets>=15,<17",
+]
 
 [project.urls]
 Documentation = "https://docs.skewtape.com"
@@ -36,6 +41,7 @@ dev = [
   "msgpack>=1.0,<2",
   "pytest>=8",
   "cryptography>=42",
+  "websockets>=15,<17",
 ]
 
 [build-system]

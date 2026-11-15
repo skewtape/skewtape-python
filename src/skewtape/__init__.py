@@ -17,6 +17,7 @@ document generates lives in skewtape._generated and is never edited.
 from . import geoblock
 from .backtest import BacktestError, BacktestResult, BacktestWarning, PositionResult, Totals, Trade, TradeResult, run_backtest
 from .client import DEFAULT_BASE_URL, Client, Page, Paginated, Skewtape
+from .stream import Stream
 from .download import ChecksumError, download_file, verify_checksums
 from .fees import FeeError, FeeRow, maker_fee_raw, select_fee_row, taker_fee_raw
 from .errors import (
@@ -101,6 +102,7 @@ __all__ = [
     "ServerError",
     "Skewtape",
     "SkewtapeError",
+    "Stream",
     "Totals",
     "Trade",
     "TradeResult",

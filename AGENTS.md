@@ -79,6 +79,7 @@ Every list pages itself: iterate for every item, `.pages()` for the pages, `.fir
 
 - `sk.venues()`: the venues and their flags. `sk.resolutions(venue=..., market_id=[...])`: how and when each market resolved, of up to 100 markets at a time. `sk.pairs(...)`: matched events with exactly two active members.
 - `sk.quote(event_id, outcome=..., side=..., size=...)`: the best venue, or a split across venues, for a size of one outcome of a matched event once each venue's taker fee is counted. One metered call reads the quote context; the books are read from each venue by a client that never carries the key. It places nothing.
+- `sk.stream([topics], venues=..., markets=..., resume_from=...)`: the live feed (Builder and Pro) as an iterator that reconnects by itself, resuming from the last seq it gave, and drops a trade it already gave, by `(venue, tx_hash, log_index)`. It needs the `stream` extra.
 - `sk.backtest(trades)`: fee-aware P&L for trades you supply, over the recorded history. It is arithmetic on history: it forecasts nothing, suggests no trade and optimises nothing. A trade no fee row covers is refused: give its `fee_category` on the trade, or pass `on_missing_fee="zero"` to count its fee as zero with a warning.
 - `sk.download(url, dest)` and `sk.download.verify(folder)`: bundle files, resumed and checked against their sha256.
 - `sk.kalshi()`: an optional read-only client of Kalshi's own API, under your own Kalshi membership. It is not how Skewtape's Kalshi data is delivered.

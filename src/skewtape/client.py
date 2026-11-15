@@ -59,6 +59,7 @@ from .kalshi import Kalshi
 from .paginated import Page, Paginated
 from .quote import Quote
 from .route import route
+from .stream import Stream, feed_url
 from .version import __version__
 
 DEFAULT_BASE_URL = "https://api.skewtape.com"
@@ -527,6 +528,7 @@ class Skewtape:
         self.base_url = base_url.rstrip("/")
         self.max_retries = max_retries
         self._sleep = sleep
+        self._api_key = key
         headers = {"X-API-Key": key, "User-Agent": f"skewtape-python/{__version__}"}
         client = _generated.Client(base_url=self.base_url, headers=headers, timeout=httpx.Timeout(timeout), raise_on_unexpected_status=False)
         if httpx_client is not None:
@@ -586,6 +588,39 @@ class Skewtape:
         if parsed is None:
             raise SkewtapeError(f"HTTP {response.status_code} with no body the client knows", status=response.status_code, request_id=request_id)
         return parsed
+
+    def stream(
+        self,
+        topics: list[str],
+        *,
+        venues: list[str] | None = None,
+        markets: list[dict[str, str]] | None = None,
+        events: list[str] | None = None,
+        resume_from: int | None = None,
+        max_reconnects: int | None = None,
+    ) -> Stream:
+        """sk.stream(topics=[...]) is the live feed (Builder and Pro), an
+        iterator of the server's messages that reconnects by itself: it
+        resumes from the last seq it yielded, so nothing is missed or sent
+        twice, and drops a trade it already yielded. venues, markets ({"venue",
+        "market_id"} each) and events filter as the feed's subscribe does;
+        resume_from starts from a seq kept earlier. max_reconnects bounds the
+        failed connections in a row (None: no bound). Needs the websockets
+        package: pip install "skewtape[stream]"."""
+        return Stream(
+            url=feed_url(self.base_url),
+            api_key=self._api_key,
+            user_agent=f"skewtape-python/{__version__}",
+            topics=topics,
+            venues=venues,
+            markets=markets,
+            events=events,
+            resume_from=resume_from,
+            max_reconnects=max_reconnects,
+            # The default sleep lets close() end a wait at once; a sleep
+            # given to the client (tests) is used as it is.
+            sleep=None if self._sleep is time.sleep else self._sleep,
+        )
 
     def kalshi(self, **options: Any) -> Kalshi:
         """sk.kalshi() is the optional live Kalshi client, under the user's
