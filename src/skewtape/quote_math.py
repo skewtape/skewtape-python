@@ -297,7 +297,10 @@ def compute_quote(q: QuoteInput) -> QuoteResult:
         res.venues.append(VenueQuote(**vars(leg), depth_micro=qm.depth))
         if qm.fee is None and fee_known:
             res.warnings.append(f"fee_unknown: {qm.m.venue} ({qm.m.fee_status}): its fee is unknown, so it is left out of the plan; venues shows it alone, before fees")
-            left_out = True
+            # The partial line names the venues left out only when one of
+            # them could have filled some of the size.
+            if alloc > 0:
+                left_out = True
             continue
         if qm.fee is None:
             res.warnings.append(f"fee_unknown: {qm.m.venue} ({qm.m.fee_status}): its fee is not counted")

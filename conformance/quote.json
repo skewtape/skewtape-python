@@ -2683,6 +2683,224 @@
       }
     },
     {
+      "name": "fee_unknown_left_out_of_the_sell_plan",
+      "about": "selling 100: a masked bid at 0.49 pays more before fees than a fee-known one at 0.50 (0.4825 after its fee), and less after a fee like Polymarket's (0.477505): a fee is compared only with fees, so the plan is the fee-known venue, and the masked one is quoted alone, before fees",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "masked",
+            "fee": null,
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 490000,
+                  "size_micro": 100000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "sell",
+        "size_micro": 100000000,
+        "plan": "venue",
+        "filled_micro": 100000000,
+        "notional_micros": 50000000,
+        "fee_micros": 1750000,
+        "net_micros": 48250000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 482500,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 100000000,
+            "notional_micros": 50000000,
+            "fee_micros": 1750000,
+            "net_micros": 48250000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 482500,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 100000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 100000000,
+            "notional_micros": 50000000,
+            "fee_micros": 1750000,
+            "net_micros": 48250000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 482500,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 100000000,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 100000000,
+            "notional_micros": 49000000,
+            "fee_micros": 0,
+            "net_micros": 49000000,
+            "avg_price_micros": 490000,
+            "net_avg_price_micros": 490000,
+            "fee_status": "masked"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "fee_unknown: polymarket (masked): its fee is unknown, so it is left out of the plan; venues shows it alone, before fees"
+        ]
+      }
+    },
+    {
+      "name": "fee_unknown_with_nothing_is_not_blamed",
+      "about": "the fee-known venue holds 40 of 100 and the masked one nothing on the side: it is left out, and the partial line says the books hold 40, since leaving it out cost nothing",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "quadratic",
+              "rounding": "up",
+              "taker_params": {
+                "rate_micros": 70000,
+                "round_step_micros": 1
+              }
+            },
+            "fee_per": "level",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 500000,
+                  "size_micro": 40000000
+                }
+              ]
+            }
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "fee_status": "masked",
+            "fee": null,
+            "fee_per": "order",
+            "book": {
+              "levels": null
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 100000000,
+        "plan": "venue",
+        "filled_micro": 40000000,
+        "notional_micros": 20000000,
+        "fee_micros": 700000,
+        "net_micros": 20700000,
+        "avg_price_micros": 500000,
+        "net_avg_price_micros": 517500,
+        "legs": [
+          {
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 40000000,
+            "notional_micros": 20000000,
+            "fee_micros": 700000,
+            "net_micros": 20700000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 517500,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 40000000,
+            "venue": "kalshi",
+            "market_id": "KX-EVENT-Y",
+            "token_id": "KX-EVENT-Y:yes",
+            "size_micro": 40000000,
+            "notional_micros": 20000000,
+            "fee_micros": 700000,
+            "net_micros": 20700000,
+            "avg_price_micros": 500000,
+            "net_avg_price_micros": 517500,
+            "fee_status": "ok"
+          },
+          {
+            "depth_micro": 0,
+            "venue": "polymarket",
+            "market_id": "0xpm",
+            "token_id": "pm-yes",
+            "size_micro": 0,
+            "notional_micros": 0,
+            "fee_micros": 0,
+            "net_micros": 0,
+            "avg_price_micros": 0,
+            "net_avg_price_micros": 0,
+            "fee_status": "masked"
+          }
+        ],
+        "skipped": [],
+        "warnings": [
+          "fee_unknown: polymarket (masked): its fee is unknown, so it is left out of the plan; venues shows it alone, before fees",
+          "partial: the books hold 40000000 of 100000000 micro-contracts on this side"
+        ]
+      }
+    },
+    {
       "name": "integer_rounding_buy",
       "about": "a notional with a fraction of a micro-dollar is rounded up on a buy",
       "input": {
