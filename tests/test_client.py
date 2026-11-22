@@ -30,17 +30,12 @@ def test_markets_page_items_and_get(sk: skewtape.Skewtape, api: MockAPI) -> None
     first = sk.markets.get("kalshi", markets[0].market_id)
     assert first.market_id == markets[0].market_id
     assert first.fee_category == "quadratic:1"
-    # The withheld Polymarket row reads blocked with its reason.
+    # The Polymarket row is served whole: not blocked, no reason, its text set.
     poly = [m for m in markets if m.venue == "polymarket"][0]
-    assert poly.blocked is True
-    assert poly.block_reason_code == "licence_undecided"
-    assert poly.question is None
-
-
-def test_markets_resolved_filter_is_client_side(sk: skewtape.Skewtape) -> None:
-    # The sample's two markets are resolved: resolved=False leaves none.
-    assert list(sk.markets(resolved=False)) == []
-    assert len(list(sk.markets(resolved=True))) == 2
+    want = [m for m in golden("markets")["data"] if m["venue"] == "polymarket"][0]
+    assert poly.blocked is False
+    assert poly.block_reason_code is None
+    assert poly.question == want["question"]
 
 
 def test_events_paginate_and_get(sk: skewtape.Skewtape, api: MockAPI) -> None:

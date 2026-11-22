@@ -80,7 +80,9 @@ def sync_detailed(
      Every venue Skewtape serves: its key, whether it is in beta, notices
     about its data (flags), the rights and earliest history of each kind
     of data, and how many of its closed markets have a final resolution.
-    Not paged.
+    Not paged. `planned` lists the venues Skewtape plans to serve and does
+    not serve yet, with their identity only; each moves to `data` once
+    Skewtape serves it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -108,7 +110,9 @@ def sync(
      Every venue Skewtape serves: its key, whether it is in beta, notices
     about its data (flags), the rights and earliest history of each kind
     of data, and how many of its closed markets have a final resolution.
-    Not paged.
+    Not paged. `planned` lists the venues Skewtape plans to serve and does
+    not serve yet, with their identity only; each moves to `data` once
+    Skewtape serves it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -132,7 +136,9 @@ async def asyncio_detailed(
      Every venue Skewtape serves: its key, whether it is in beta, notices
     about its data (flags), the rights and earliest history of each kind
     of data, and how many of its closed markets have a final resolution.
-    Not paged.
+    Not paged. `planned` lists the venues Skewtape plans to serve and does
+    not serve yet, with their identity only; each moves to `data` once
+    Skewtape serves it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -158,7 +164,9 @@ async def asyncio(
      Every venue Skewtape serves: its key, whether it is in beta, notices
     about its data (flags), the rights and earliest history of each kind
     of data, and how many of its closed markets have a final resolution.
-    Not paged.
+    Not paged. `planned` lists the venues Skewtape plans to serve and does
+    not serve yet, with their identity only; each moves to `data` once
+    Skewtape serves it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

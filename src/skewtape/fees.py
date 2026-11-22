@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Any
 
@@ -22,6 +22,10 @@ COLLATERAL_MICROS_DECIMALS = 6
 """round_step_micros and min_fee_micros are millionths of a dollar: at 6
 decimals one is 1 raw unit, at 8 decimals 100."""
 FALLBACK_CATEGORY = "*"
+JOINED_VENUE, JOINED_SEPARATOR = "polymarket", "|"
+"""A Polymarket fee_category joins several rows' names ("finance|mentions")
+when those rows charge alike and the venue's data does not say which is the
+market's."""
 
 FORMULAS = ("quadratic", "complement", "flat_bps", "zero")
 ROUNDINGS = ("none", "up", "down", "nearest")
@@ -223,17 +227,47 @@ def maker_fee_raw(row: Any, size_raw: int, notional_raw: int, decimals: int) -> 
 def select_fee_row(rows: Iterable[Any], venue: str, category: str | None, at: dt.datetime) -> FeeRow | None:
     """The row in force for a fill of venue at time at: the market's
     fee_category if a row has it, else the row with category *; of several,
-    the latest effective_from. None when no row applies."""
+    the latest effective_from. A Polymarket fee_category that joins names
+    ("finance|mentions") gives the terms its rows share, under the joined
+    name, while every one of them is in force and charges alike, and never
+    the * row. None when no row applies."""
     at = _time(at) or at
-    candidates = [FeeRow.of(r) for r in rows]
+    candidates = [r for r in map(FeeRow.of, rows) if r.venue == venue]
+    if venue == JOINED_VENUE and category and JOINED_SEPARATOR in category:
+        return _joined_row(candidates, category, at)
     for wanted in ([category] if category and category != FALLBACK_CATEGORY else []) + [FALLBACK_CATEGORY]:
-        best: FeeRow | None = None
-        for r in candidates:
-            if r.venue == venue and r.category == wanted and r.in_force(at) and (best is None or r.effective_from > best.effective_from):
-                best = r
+        best = _in_force(candidates, wanted, at)
         if best is not None:
             return best
     return None
+
+
+def _in_force(candidates: list[FeeRow], category: str, at: dt.datetime) -> FeeRow | None:
+    best: FeeRow | None = None
+    for r in candidates:
+        if r.category == category and r.in_force(at) and (best is None or r.effective_from > best.effective_from):
+            best = r
+    return best
+
+
+def _joined_row(candidates: list[FeeRow], key: str, at: dt.datetime) -> FeeRow | None:
+    rows = [_in_force(candidates, name, at) for name in key.split(JOINED_SEPARATOR)]
+    first = rows[0]
+    if first is None:
+        return None
+    start, end = first.effective_from, first.effective_to
+    for r in rows[1:]:
+        if r is None or _terms(r) != _terms(first):
+            return None
+        start = max(start, r.effective_from)
+        if r.effective_to is not None and (end is None or r.effective_to < end):
+            end = r.effective_to
+    return replace(first, category=key, effective_from=start, effective_to=end)
+
+
+def _terms(r: FeeRow) -> tuple[Any, ...]:
+    """What a row charges by: everything but its name, period and source."""
+    return r.formula, r.rounding, r.taker_params, r.maker_rebate_params, r.min_fee_micros
 
 
 __all__ = [

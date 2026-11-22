@@ -8,6 +8,9 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_envelope import ErrorEnvelope
+from ...models.list_markets_order import ListMarketsOrder
+from ...models.list_markets_sort import ListMarketsSort
+from ...models.list_markets_status_item import ListMarketsStatusItem
 from ...models.market_list import MarketList
 from ...types import UNSET, Response, Unset
 
@@ -17,6 +20,14 @@ def _get_kwargs(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     updated_since: datetime.datetime | Unset = UNSET,
+    status: list[ListMarketsStatusItem] | Unset = UNSET,
+    category: list[str] | Unset = UNSET,
+    venue_event_id: str | Unset = UNSET,
+    close_after: datetime.datetime | Unset = UNSET,
+    close_before: datetime.datetime | Unset = UNSET,
+    q: str | Unset = UNSET,
+    sort: ListMarketsSort | Unset = ListMarketsSort.VENUE,
+    order: ListMarketsOrder | Unset = ListMarketsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -35,6 +46,47 @@ def _get_kwargs(
     if not isinstance(updated_since, Unset):
         json_updated_since = updated_since.isoformat()
     params["updated_since"] = json_updated_since
+
+    json_status: list[str] | Unset = UNSET
+    if not isinstance(status, Unset):
+        json_status = []
+        for status_item_data in status:
+            status_item = status_item_data.value
+            json_status.append(status_item)
+
+    params["status"] = json_status
+
+    json_category: list[str] | Unset = UNSET
+    if not isinstance(category, Unset):
+        json_category = category
+
+    params["category"] = json_category
+
+    params["venue_event_id"] = venue_event_id
+
+    json_close_after: str | Unset = UNSET
+    if not isinstance(close_after, Unset):
+        json_close_after = close_after.isoformat()
+    params["close_after"] = json_close_after
+
+    json_close_before: str | Unset = UNSET
+    if not isinstance(close_before, Unset):
+        json_close_before = close_before.isoformat()
+    params["close_before"] = json_close_before
+
+    params["q"] = q
+
+    json_sort: str | Unset = UNSET
+    if not isinstance(sort, Unset):
+        json_sort = sort.value
+
+    params["sort"] = json_sort
+
+    json_order: str | Unset = UNSET
+    if not isinstance(order, Unset):
+        json_order = order.value
+
+    params["order"] = json_order
 
     params["limit"] = limit
 
@@ -107,20 +159,51 @@ def sync_detailed(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     updated_since: datetime.datetime | Unset = UNSET,
+    status: list[ListMarketsStatusItem] | Unset = UNSET,
+    category: list[str] | Unset = UNSET,
+    venue_event_id: str | Unset = UNSET,
+    close_after: datetime.datetime | Unset = UNSET,
+    close_before: datetime.datetime | Unset = UNSET,
+    q: str | Unset = UNSET,
+    sort: ListMarketsSort | Unset = ListMarketsSort.VENUE,
+    order: ListMarketsOrder | Unset = ListMarketsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | MarketList]:
     """List markets
 
-     Markets in (venue, market_id) order. Filter by venue, up to 100
-    market_id values, and updated_since. A field the data policy withholds
-    for this request is null, with blocked true and block_reason_code
-    saying why.
+     Markets in (venue, market_id) order, or by close_at, updated_at or
+    first_seen_at with sort, ties broken by (venue, market_id). venue and
+    market_id compare byte by byte (their UTF-8 bytes, so "B" comes before
+    "a"), in the order and as tie-breakers alike. order desc reverses the
+    sort and its tie-breakers. A market with no close_at
+    comes after every market that has one, in both orders, and no
+    close_after or close_before range matches it. Filters combine: a
+    market is listed when it passes every filter given.
+
+    A field the data policy withholds for this request is null, with
+    blocked true and block_reason_code saying why. A filter on such a
+    field (q, category, venue_event_id) matches none of that venue's
+    markets, so it never tells what the field holds.
+
+    Each database query of a list read is stopped past 10 seconds, and
+    the read answered 400 invalid_request; error.message names the filter
+    that narrows it. The bound is per query, not per page: one page can
+    take more than one query (the rows with no sort value are read after
+    the others).
 
     Args:
         venue (str | Unset):
         market_id (list[str] | Unset):
         updated_since (datetime.datetime | Unset):
+        status (list[ListMarketsStatusItem] | Unset):
+        category (list[str] | Unset):
+        venue_event_id (str | Unset):
+        close_after (datetime.datetime | Unset):
+        close_before (datetime.datetime | Unset):
+        q (str | Unset):
+        sort (ListMarketsSort | Unset):  Default: ListMarketsSort.VENUE.
+        order (ListMarketsOrder | Unset):  Default: ListMarketsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -136,6 +219,14 @@ def sync_detailed(
         venue=venue,
         market_id=market_id,
         updated_since=updated_since,
+        status=status,
+        category=category,
+        venue_event_id=venue_event_id,
+        close_after=close_after,
+        close_before=close_before,
+        q=q,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     )
@@ -153,20 +244,51 @@ def sync(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     updated_since: datetime.datetime | Unset = UNSET,
+    status: list[ListMarketsStatusItem] | Unset = UNSET,
+    category: list[str] | Unset = UNSET,
+    venue_event_id: str | Unset = UNSET,
+    close_after: datetime.datetime | Unset = UNSET,
+    close_before: datetime.datetime | Unset = UNSET,
+    q: str | Unset = UNSET,
+    sort: ListMarketsSort | Unset = ListMarketsSort.VENUE,
+    order: ListMarketsOrder | Unset = ListMarketsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | MarketList | None:
     """List markets
 
-     Markets in (venue, market_id) order. Filter by venue, up to 100
-    market_id values, and updated_since. A field the data policy withholds
-    for this request is null, with blocked true and block_reason_code
-    saying why.
+     Markets in (venue, market_id) order, or by close_at, updated_at or
+    first_seen_at with sort, ties broken by (venue, market_id). venue and
+    market_id compare byte by byte (their UTF-8 bytes, so "B" comes before
+    "a"), in the order and as tie-breakers alike. order desc reverses the
+    sort and its tie-breakers. A market with no close_at
+    comes after every market that has one, in both orders, and no
+    close_after or close_before range matches it. Filters combine: a
+    market is listed when it passes every filter given.
+
+    A field the data policy withholds for this request is null, with
+    blocked true and block_reason_code saying why. A filter on such a
+    field (q, category, venue_event_id) matches none of that venue's
+    markets, so it never tells what the field holds.
+
+    Each database query of a list read is stopped past 10 seconds, and
+    the read answered 400 invalid_request; error.message names the filter
+    that narrows it. The bound is per query, not per page: one page can
+    take more than one query (the rows with no sort value are read after
+    the others).
 
     Args:
         venue (str | Unset):
         market_id (list[str] | Unset):
         updated_since (datetime.datetime | Unset):
+        status (list[ListMarketsStatusItem] | Unset):
+        category (list[str] | Unset):
+        venue_event_id (str | Unset):
+        close_after (datetime.datetime | Unset):
+        close_before (datetime.datetime | Unset):
+        q (str | Unset):
+        sort (ListMarketsSort | Unset):  Default: ListMarketsSort.VENUE.
+        order (ListMarketsOrder | Unset):  Default: ListMarketsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -183,6 +305,14 @@ def sync(
         venue=venue,
         market_id=market_id,
         updated_since=updated_since,
+        status=status,
+        category=category,
+        venue_event_id=venue_event_id,
+        close_after=close_after,
+        close_before=close_before,
+        q=q,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     ).parsed
@@ -194,20 +324,51 @@ async def asyncio_detailed(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     updated_since: datetime.datetime | Unset = UNSET,
+    status: list[ListMarketsStatusItem] | Unset = UNSET,
+    category: list[str] | Unset = UNSET,
+    venue_event_id: str | Unset = UNSET,
+    close_after: datetime.datetime | Unset = UNSET,
+    close_before: datetime.datetime | Unset = UNSET,
+    q: str | Unset = UNSET,
+    sort: ListMarketsSort | Unset = ListMarketsSort.VENUE,
+    order: ListMarketsOrder | Unset = ListMarketsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | MarketList]:
     """List markets
 
-     Markets in (venue, market_id) order. Filter by venue, up to 100
-    market_id values, and updated_since. A field the data policy withholds
-    for this request is null, with blocked true and block_reason_code
-    saying why.
+     Markets in (venue, market_id) order, or by close_at, updated_at or
+    first_seen_at with sort, ties broken by (venue, market_id). venue and
+    market_id compare byte by byte (their UTF-8 bytes, so "B" comes before
+    "a"), in the order and as tie-breakers alike. order desc reverses the
+    sort and its tie-breakers. A market with no close_at
+    comes after every market that has one, in both orders, and no
+    close_after or close_before range matches it. Filters combine: a
+    market is listed when it passes every filter given.
+
+    A field the data policy withholds for this request is null, with
+    blocked true and block_reason_code saying why. A filter on such a
+    field (q, category, venue_event_id) matches none of that venue's
+    markets, so it never tells what the field holds.
+
+    Each database query of a list read is stopped past 10 seconds, and
+    the read answered 400 invalid_request; error.message names the filter
+    that narrows it. The bound is per query, not per page: one page can
+    take more than one query (the rows with no sort value are read after
+    the others).
 
     Args:
         venue (str | Unset):
         market_id (list[str] | Unset):
         updated_since (datetime.datetime | Unset):
+        status (list[ListMarketsStatusItem] | Unset):
+        category (list[str] | Unset):
+        venue_event_id (str | Unset):
+        close_after (datetime.datetime | Unset):
+        close_before (datetime.datetime | Unset):
+        q (str | Unset):
+        sort (ListMarketsSort | Unset):  Default: ListMarketsSort.VENUE.
+        order (ListMarketsOrder | Unset):  Default: ListMarketsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -223,6 +384,14 @@ async def asyncio_detailed(
         venue=venue,
         market_id=market_id,
         updated_since=updated_since,
+        status=status,
+        category=category,
+        venue_event_id=venue_event_id,
+        close_after=close_after,
+        close_before=close_before,
+        q=q,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     )
@@ -238,20 +407,51 @@ async def asyncio(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     updated_since: datetime.datetime | Unset = UNSET,
+    status: list[ListMarketsStatusItem] | Unset = UNSET,
+    category: list[str] | Unset = UNSET,
+    venue_event_id: str | Unset = UNSET,
+    close_after: datetime.datetime | Unset = UNSET,
+    close_before: datetime.datetime | Unset = UNSET,
+    q: str | Unset = UNSET,
+    sort: ListMarketsSort | Unset = ListMarketsSort.VENUE,
+    order: ListMarketsOrder | Unset = ListMarketsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | MarketList | None:
     """List markets
 
-     Markets in (venue, market_id) order. Filter by venue, up to 100
-    market_id values, and updated_since. A field the data policy withholds
-    for this request is null, with blocked true and block_reason_code
-    saying why.
+     Markets in (venue, market_id) order, or by close_at, updated_at or
+    first_seen_at with sort, ties broken by (venue, market_id). venue and
+    market_id compare byte by byte (their UTF-8 bytes, so "B" comes before
+    "a"), in the order and as tie-breakers alike. order desc reverses the
+    sort and its tie-breakers. A market with no close_at
+    comes after every market that has one, in both orders, and no
+    close_after or close_before range matches it. Filters combine: a
+    market is listed when it passes every filter given.
+
+    A field the data policy withholds for this request is null, with
+    blocked true and block_reason_code saying why. A filter on such a
+    field (q, category, venue_event_id) matches none of that venue's
+    markets, so it never tells what the field holds.
+
+    Each database query of a list read is stopped past 10 seconds, and
+    the read answered 400 invalid_request; error.message names the filter
+    that narrows it. The bound is per query, not per page: one page can
+    take more than one query (the rows with no sort value are read after
+    the others).
 
     Args:
         venue (str | Unset):
         market_id (list[str] | Unset):
         updated_since (datetime.datetime | Unset):
+        status (list[ListMarketsStatusItem] | Unset):
+        category (list[str] | Unset):
+        venue_event_id (str | Unset):
+        close_after (datetime.datetime | Unset):
+        close_before (datetime.datetime | Unset):
+        q (str | Unset):
+        sort (ListMarketsSort | Unset):  Default: ListMarketsSort.VENUE.
+        order (ListMarketsOrder | Unset):  Default: ListMarketsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -269,6 +469,14 @@ async def asyncio(
             venue=venue,
             market_id=market_id,
             updated_since=updated_since,
+            status=status,
+            category=category,
+            venue_event_id=venue_event_id,
+            close_after=close_after,
+            close_before=close_before,
+            q=q,
+            sort=sort,
+            order=order,
             limit=limit,
             cursor=cursor,
         )

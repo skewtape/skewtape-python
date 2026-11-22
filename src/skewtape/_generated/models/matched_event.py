@@ -40,9 +40,22 @@ class MatchedEvent:
             2026-11-02T03:12:44Z.
         category (None | str | Unset): Category of the event, from the same member as question_canonical. Null when
             question_canonical reads as a member's ids. Example: Sports.
+        published_at (datetime.datetime | None | Unset): Time this matched event was first published (first approved),
+            UTC. It
+            does not move when the event is reviewed again. Null for an event
+            published before schema 1.5.0 with no publishing review on record,
+            until it is sent to rereview and approved again: it then takes the
+            time of that approval.
+             Example: 2026-11-02T03:12:44Z.
         resolution_source (None | str | Unset): Source text the event resolves on.
         resolves_at (datetime.datetime | None | Unset): Expected resolution time, UTC. Example: 2026-11-03T10:00:16Z.
-        reviewer_notes (None | str | Unset): Full reviewer notes, on the Pro plan; null on the others.
+        reviewer_notes (str | Unset): The matcher's notes on this event: for each link between its
+            members, the code comparison's result and flags; the judge's
+            verdict, confidence, the differences it found and its rule note;
+            and, when the second model ran, its verdict and confidence.
+            Written by the matcher's models and checked by its code, never a
+            person's review. Present on Pro and above; absent on the other
+            plans, which do not include the notes.
     """
 
     confidence: float
@@ -58,9 +71,10 @@ class MatchedEvent:
     status: MatchedEventStatus
     updated_at: datetime.datetime
     category: None | str | Unset = UNSET
+    published_at: datetime.datetime | None | Unset = UNSET
     resolution_source: None | str | Unset = UNSET
     resolves_at: datetime.datetime | None | Unset = UNSET
-    reviewer_notes: None | str | Unset = UNSET
+    reviewer_notes: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -97,6 +111,14 @@ class MatchedEvent:
         else:
             category = self.category
 
+        published_at: None | str | Unset
+        if isinstance(self.published_at, Unset):
+            published_at = UNSET
+        elif isinstance(self.published_at, datetime.datetime):
+            published_at = self.published_at.isoformat()
+        else:
+            published_at = self.published_at
+
         resolution_source: None | str | Unset
         if isinstance(self.resolution_source, Unset):
             resolution_source = UNSET
@@ -111,11 +133,7 @@ class MatchedEvent:
         else:
             resolves_at = self.resolves_at
 
-        reviewer_notes: None | str | Unset
-        if isinstance(self.reviewer_notes, Unset):
-            reviewer_notes = UNSET
-        else:
-            reviewer_notes = self.reviewer_notes
+        reviewer_notes = self.reviewer_notes
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -137,6 +155,8 @@ class MatchedEvent:
         )
         if category is not UNSET:
             field_dict["category"] = category
+        if published_at is not UNSET:
+            field_dict["published_at"] = published_at
         if resolution_source is not UNSET:
             field_dict["resolution_source"] = resolution_source
         if resolves_at is not UNSET:
@@ -189,6 +209,23 @@ class MatchedEvent:
 
         category = _parse_category(d.pop("category", UNSET))
 
+        def _parse_published_at(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                published_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return published_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        published_at = _parse_published_at(d.pop("published_at", UNSET))
+
         def _parse_resolution_source(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -215,14 +252,7 @@ class MatchedEvent:
 
         resolves_at = _parse_resolves_at(d.pop("resolves_at", UNSET))
 
-        def _parse_reviewer_notes(data: object) -> None | str | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
-
-        reviewer_notes = _parse_reviewer_notes(d.pop("reviewer_notes", UNSET))
+        reviewer_notes = d.pop("reviewer_notes", UNSET)
 
         matched_event = cls(
             confidence=confidence,
@@ -238,6 +268,7 @@ class MatchedEvent:
             status=status,
             updated_at=updated_at,
             category=category,
+            published_at=published_at,
             resolution_source=resolution_source,
             resolves_at=resolves_at,
             reviewer_notes=reviewer_notes,

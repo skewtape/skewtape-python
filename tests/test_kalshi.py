@@ -154,7 +154,8 @@ def test_join_helpers_use_the_shared_ticker(kalshi_api: KalshiMock) -> None:
     assert kalshi_member["venue"] == "kalshi"
     page1 = golden("kalshi/markets_page1")["markets"]
     event["members"][0] = dict(kalshi_member, market_id=page1[0]["ticker"])
-    event["members"].append(dict(kalshi_member, venue="kalshi_dflow", market_id=page1[1]["ticker"]))
+    event["members"].append(dict(kalshi_member, market_id=page1[1]["ticker"]))
+    event["members"].append(dict(kalshi_member, venue="kalshi_dflow", market_id="RETIRED-VENUE-TICKER"))  # retired 20 Nov 2026: not a Kalshi ticker
     event["members"].append(dict(kalshi_member, venue="kalshi", market_id=page1[2]["ticker"], status="inactive"))
     assert k.tickers(event) == [page1[0]["ticker"], page1[1]["ticker"]]
     assert k.tickers(event, include_inactive=True) == [m["ticker"] for m in page1]

@@ -83,7 +83,7 @@ Every list pages itself: iterate for every item, `.pages()` for the pages, `.fir
 - `sk.backtest(trades)`: fee-aware P&L for trades you supply, over the recorded history. It is arithmetic on history: it forecasts nothing, suggests no trade and optimises nothing. A trade no fee row covers is refused: give its `fee_category` on the trade, or pass `on_missing_fee="zero"` to count its fee as zero with a warning.
 - `sk.download(url, dest)` and `sk.download.verify(folder)`: bundle files, resumed and checked against their sha256.
 - `sk.kalshi()`: an optional read-only client of Kalshi's own API, under your own Kalshi membership. It is not how Skewtape's Kalshi data is delivered.
-- `skewtape.route(venue=..., ...)` (also `sk.route`): an unsigned order for Polymarket, DFlow or Hyperliquid with your own builder code or fee. It never signs, never sends and never takes a private key; you sign and send it. `skewtape.geoblock.polymarket()` asks Polymarket whether it takes orders from this machine's location: one indication, not a licence.
+- `skewtape.route(venue=..., ...)` (also `sk.route`): an unsigned order for Polymarket or Hyperliquid with your own builder code or fee. It never signs, never sends and never takes a private key; you sign and send it. `skewtape.geoblock.polymarket()` asks Polymarket whether it takes orders from this machine's location: one indication, not a licence.
 
 ## Errors and limits
 

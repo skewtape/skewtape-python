@@ -140,7 +140,10 @@ def sync_detailed(
     data policy blocks for the request contribute no rows. A missing or
     hidden event_id is 404. Free and History plans get Polymarket daily
     candles (res=1d) only; other venues, and the 1m and 1h sizes, need
-    Builder or above.
+    Builder or above (403 forbidden_plan). With venue, alone or with
+    market_id, a venue the data policy blocks for the request is 403
+    blocked, with error.block_reason_code saying why; the plan is checked
+    first, so a venue or size outside the plan never shows the policy.
 
     Args:
         venue (str | Unset):
@@ -206,7 +209,10 @@ def sync(
     data policy blocks for the request contribute no rows. A missing or
     hidden event_id is 404. Free and History plans get Polymarket daily
     candles (res=1d) only; other venues, and the 1m and 1h sizes, need
-    Builder or above.
+    Builder or above (403 forbidden_plan). With venue, alone or with
+    market_id, a venue the data policy blocks for the request is 403
+    blocked, with error.block_reason_code saying why; the plan is checked
+    first, so a venue or size outside the plan never shows the policy.
 
     Args:
         venue (str | Unset):
@@ -267,7 +273,10 @@ async def asyncio_detailed(
     data policy blocks for the request contribute no rows. A missing or
     hidden event_id is 404. Free and History plans get Polymarket daily
     candles (res=1d) only; other venues, and the 1m and 1h sizes, need
-    Builder or above.
+    Builder or above (403 forbidden_plan). With venue, alone or with
+    market_id, a venue the data policy blocks for the request is 403
+    blocked, with error.block_reason_code saying why; the plan is checked
+    first, so a venue or size outside the plan never shows the policy.
 
     Args:
         venue (str | Unset):
@@ -331,7 +340,10 @@ async def asyncio(
     data policy blocks for the request contribute no rows. A missing or
     hidden event_id is 404. Free and History plans get Polymarket daily
     candles (res=1d) only; other venues, and the 1m and 1h sizes, need
-    Builder or above.
+    Builder or above (403 forbidden_plan). With venue, alone or with
+    market_id, a venue the data policy blocks for the request is 403
+    blocked, with error.block_reason_code saying why; the plan is checked
+    first, so a venue or size outside the plan never shows the policy.
 
     Args:
         venue (str | Unset):

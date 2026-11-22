@@ -5,7 +5,6 @@ from __future__ import annotations
 import inspect
 import re
 from decimal import Decimal
-from urllib.parse import parse_qs, urlparse
 
 import pytest
 from eth_account import Account
@@ -24,22 +23,15 @@ from skewtape.route import (
     POLYMARKET_EXCHANGES,
     POLYMARKET_ORDER_TYPE,
     ZERO_BYTES32,
-    DFlowOrderRequest,
     PolymarketOrder,
     RouteError,
-    dflow_order,
     polymarket_order,
     route,
 )
 
 TS = 1_794_650_000_000  # Unix milliseconds, a fixed order time
-# A builder code and Solana accounts made up for the tests (32 bytes of 0x01,
-# 0x02 and 0x03, base58): none is anyone's. USDC is the mint DFlow's docs name.
+# A builder code made up for the tests: none is anyone's.
 BUILDER = "0x" + "5e" * 32
-USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
-OUTCOME = "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi"
-USER = "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR"
-FEES = "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8"
 
 
 def order(**overrides: object) -> PolymarketOrder:
@@ -148,7 +140,6 @@ def test_no_default_code() -> None:
     other code exists in the package (test_no_skewtape_values)."""
     assert order().message["builder"] == ZERO_BYTES32
     assert order().message["metadata"] == ZERO_BYTES32
-    assert "platformFeeScale" not in dflow_order(input_mint=USDC, output_mint=OUTCOME, amount=1, user_public_key=USER).params
 
 
 def test_signers_and_proxies() -> None:
@@ -211,64 +202,19 @@ def test_salt_and_timestamp_defaults() -> None:
     assert o.side == "SELL"
 
 
-def test_dflow_request() -> None:
-    req = dflow_order(
-        input_mint=USDC, output_mint=OUTCOME, amount=25_000_000, user_public_key=USER, slippage_bps="auto",
-        prediction_market_slippage_bps=150, platform_fee_scale=50, fee_account=FEES,
-    )
-    assert isinstance(req, DFlowOrderRequest)
-    assert req.url == "https://quote-api.dflow.net/order" and req.api_key_header == "x-api-key"
-    assert req.params == {
-        "inputMint": USDC, "outputMint": OUTCOME, "amount": "25000000", "userPublicKey": USER, "slippageBps": "auto",
-        "predictionMarketSlippageBps": "150", "platformFeeScale": "50", "feeAccount": FEES,
-    }
-    q = parse_qs(urlparse(req.full_url).query)
-    assert q["platformFeeScale"] == ["50"] and q["feeAccount"] == [FEES]
-    spot = dflow_order(input_mint=USDC, output_mint=OUTCOME, amount=1, user_public_key=USER, platform_fee_bps=25, fee_account=FEES, platform_fee_mode="inputMint")
-    assert spot.params["platformFeeBps"] == "25" and spot.params["platformFeeMode"] == "inputMint"
-    zero = dflow_order(input_mint=USDC, output_mint=OUTCOME, amount=1, user_public_key=USER, platform_fee_scale=0)
-    assert "platformFeeScale" not in zero.params and "feeAccount" not in zero.params
-
-
-@pytest.mark.parametrize(
-    ("overrides", "match"),
-    [
-        ({"platform_fee_scale": 1000, "fee_account": FEES}, "0 to 999"),
-        ({"platform_fee_scale": -1, "fee_account": FEES}, "0 to 999"),
-        ({"platform_fee_bps": 10_001, "fee_account": FEES}, "platform_fee_bps"),
-        ({"platform_fee_scale": 5, "platform_fee_bps": 5, "fee_account": FEES}, "not both"),
-        ({"platform_fee_scale": 5}, "fee_account"),
-        ({"fee_account": FEES}, "without a fee"),
-        ({"platform_fee_scale": 5, "fee_account": "0x" + "11" * 20}, "base58"),
-        ({"amount": 0}, "amount"),
-        ({"amount": 1.5}, "amount"),
-        ({"input_mint": "abc"}, "base58"),
-        ({"user_public_key": "1" * 44}, "32 bytes"),
-        ({"slippage_bps": "max"}, "slippage_bps"),
-        ({"prediction_market_slippage_bps": 70_000}, "prediction_market_slippage_bps"),
-        ({"platform_fee_mode": "usdc", "platform_fee_scale": 5, "fee_account": FEES}, "platform_fee_mode"),
-        ({"base_url": "http://quote-api.dflow.net"}, "https"),
-    ],
-)
-def test_dflow_refusals(overrides: dict[str, object], match: str) -> None:
-    fields: dict[str, object] = {"input_mint": USDC, "output_mint": OUTCOME, "amount": 1, "user_public_key": USER}
-    fields.update(overrides)
-    with pytest.raises(RouteError, match=match):
-        dflow_order(**fields)  # type: ignore[arg-type]
-
-
 def test_route_dispatches() -> None:
     assert isinstance(route("polymarket", exchange="ctf", token_id=1, side="BUY", price="0.5", size="1", tick_size="0.1", maker="0x" + "11" * 20), PolymarketOrder)
-    assert isinstance(route("kalshi_dflow", input_mint=USDC, output_mint=OUTCOME, amount=1, user_public_key=USER), DFlowOrderRequest)
     with pytest.raises(RouteError, match="venue"):
         route("kalshi", ticker="X")
+    with pytest.raises(RouteError, match="venue"):
+        route("kalshi_dflow", amount=1)  # retired on 20 Nov 2026: no route
     sk = skewtape.Skewtape(api_key="test-key")
     assert sk.route is route and sk.geoblock is geoblock
     sk.close()
 
 
 # A parameter that could carry a key: private keys, seeds, mnemonics,
-# passwords; "key" alone too, but for a public key (DFlow's userPublicKey).
+# passwords; "key" alone too, but for a public key.
 _KEYLIKE = re.compile(r"private|secret|mnemonic|seed|passphrase|password|wallet|(?<!public_)key", re.IGNORECASE)
 
 
@@ -276,7 +222,7 @@ def test_no_private_key_parameter() -> None:
     """route never takes a key: no parameter of the routing surface is named
     like one, and an unknown argument, a private key above all, is refused."""
     surface = [
-        route, polymarket_order, dflow_order, PolymarketOrder.post_body, geoblock.polymarket, skewtape.Skewtape.route,
+        route, polymarket_order, PolymarketOrder.post_body, geoblock.polymarket, skewtape.Skewtape.route,
         hyperliquid_order, hyperliquid_approve_builder_fee, HyperliquidOrder.post_body, HyperliquidApproveBuilderFee.post_body,
     ]
     for fn in surface:

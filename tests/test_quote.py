@@ -244,14 +244,16 @@ def test_a_kalshi_book_that_cannot_be_read_is_unreachable(sk: skewtape.Skewtape,
         assert len([req for req in venues.requests if req.url.host == "external-api.kalshi.com"]) == 1
 
 
-def test_kalshi_dflow_waits_on_dflow(sk: skewtape.Skewtape, api: MockAPI, venues: Venues) -> None:
+def test_a_retired_venue_has_no_book_reader(sk: skewtape.Skewtape, api: MockAPI, venues: Venues) -> None:
+    """kalshi_dflow was retired on 20 Nov 2026: a stored member of it is left
+    out with the reason every venue without a reader gets."""
     ctx = golden("quote_context")
     ctx["members"][0]["venue"] = "kalshi_dflow"
     api.pages[CONTEXT_PATH] = [ctx]
     venues.books[PM_YES] = pm_book([("0.52", "100")])
     r = sk.quote(EVENT, outcome="yes", side="buy", size=10)
     assert [(s.venue, s.reason) for s in r.skipped] == [("kalshi_dflow", "venue_unreachable")]
-    assert "DFlow" in r.skipped[0].detail
+    assert "no book reader for kalshi_dflow" in r.skipped[0].detail
     assert {req.url.host for req in venues.requests} == {"clob.polymarket.com"}
 
 

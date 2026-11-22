@@ -139,7 +139,11 @@ def sync_detailed(
     event_id resolves an approved matched event the caller can see and
     reads its active members only; members whose venue the data policy
     blocks for the request contribute no rows. A missing or hidden
-    event_id is 404. Free and History plans do not include fills.
+    event_id is 404. Free and History plans do not include fills: 403
+    forbidden_plan, whatever the venue. With venue, alone or with
+    market_id, a venue the data policy blocks for the request is 403
+    blocked, with error.block_reason_code saying why; the plan is checked
+    first, so a plan without fills never learns the policy.
 
     Args:
         venue (str | Unset):
@@ -201,7 +205,11 @@ def sync(
     event_id resolves an approved matched event the caller can see and
     reads its active members only; members whose venue the data policy
     blocks for the request contribute no rows. A missing or hidden
-    event_id is 404. Free and History plans do not include fills.
+    event_id is 404. Free and History plans do not include fills: 403
+    forbidden_plan, whatever the venue. With venue, alone or with
+    market_id, a venue the data policy blocks for the request is 403
+    blocked, with error.block_reason_code saying why; the plan is checked
+    first, so a plan without fills never learns the policy.
 
     Args:
         venue (str | Unset):
@@ -258,7 +266,11 @@ async def asyncio_detailed(
     event_id resolves an approved matched event the caller can see and
     reads its active members only; members whose venue the data policy
     blocks for the request contribute no rows. A missing or hidden
-    event_id is 404. Free and History plans do not include fills.
+    event_id is 404. Free and History plans do not include fills: 403
+    forbidden_plan, whatever the venue. With venue, alone or with
+    market_id, a venue the data policy blocks for the request is 403
+    blocked, with error.block_reason_code saying why; the plan is checked
+    first, so a plan without fills never learns the policy.
 
     Args:
         venue (str | Unset):
@@ -318,7 +330,11 @@ async def asyncio(
     event_id resolves an approved matched event the caller can see and
     reads its active members only; members whose venue the data policy
     blocks for the request contribute no rows. A missing or hidden
-    event_id is 404. Free and History plans do not include fills.
+    event_id is 404. Free and History plans do not include fills: 403
+    forbidden_plan, whatever the venue. With venue, alone or with
+    market_id, a venue the data policy blocks for the request is 403
+    blocked, with error.block_reason_code saying why; the plan is checked
+    first, so a plan without fills never learns the policy.
 
     Args:
         venue (str | Unset):

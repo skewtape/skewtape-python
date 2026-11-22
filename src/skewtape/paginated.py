@@ -34,8 +34,9 @@ class Paginated(Generic[T]):
         self._keep = keep
 
     def pages(self) -> Iterator[Page[T]]:
-        """The pages as the API returns them; a client-side filter (markets
-        resolved=, pairs) applies to the items of each."""
+        """The pages as the API returns them; a client-side filter (sk.pairs:
+        the matched events of two active members) applies to the items of
+        each."""
         cursor: str | None = None
         while True:
             page = self._fetch(cursor)

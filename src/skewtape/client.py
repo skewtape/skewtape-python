@@ -45,7 +45,14 @@ from ._generated.models import (
     Fill,
     ListCandlesRes,
     ListFillsLeg,
+    ListMarketsOrder,
+    ListMarketsSort,
+    ListMarketsStatusItem,
+    ListMatchedEventsOrder,
+    ListMatchedEventsSort,
     ListMatchedEventsStatus,
+    ListResolutionsOrder,
+    ListResolutionsSort,
     Market,
     MatchedEvent,
     Resolution,
@@ -69,6 +76,20 @@ def _opt(value: Any) -> Any:
     return UNSET if value is None else value
 
 
+def _enum(kind: Any, value: str | None) -> Any:
+    """A sort, order or status as the generated enum, read when the list is
+    built (a value the API does not know is a ConfigurationError there,
+    naming the ones it does), UNSET when not given: the API's own default
+    applies, and the query does not name it."""
+    if value is None:
+        return UNSET
+    try:
+        return kind(value)
+    except ValueError:
+        known = ", ".join(str(k.value) for k in kind)
+        raise ConfigurationError(f"{value!r} is not one of {known}") from None
+
+
 def _utc_now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
 
@@ -88,12 +109,17 @@ class _Accessor:
 
 
 class Markets(_Accessor):
-    """sk.markets(venue=..., resolved=...) lists markets; sk.markets.get(venue,
-    market_id) reads one. resolved filters on each market's status on the
-    client, since the API lists by venue, ids and updated_since: every page
-    is still fetched, each a metered call, so pass a venue or market_id with
-    it. TODO(decision): a server-side status filter on /v1/markets would make
-    resolved= one request per page of results."""
+    """sk.markets(venue=..., status=[...], q=...) lists markets;
+    sk.markets.get(venue, market_id) reads one. The filters are the API's:
+    status (any of open, closed, resolved and voided), category (exact
+    labels, at most 20), venue_event_id (with venue), close_after and
+    close_before (close_at at or after the one, before the other), and q (a
+    keyword search on the question, 1 to 100 characters). sort is venue (the
+    default), close_at, updated_at or first_seen_at; order is asc (the
+    default) or desc. resolved=True is status=["resolved"] and resolved=False
+    the three others, filtered on the server like status, so one request per
+    page of results; pass resolved or status, not both (a
+    ConfigurationError)."""
 
     def __call__(
         self,
@@ -101,17 +127,44 @@ class Markets(_Accessor):
         venue: str | None = None,
         market_id: list[str] | None = None,
         updated_since: dt.datetime | None = None,
+        status: list[str] | None = None,
+        category: list[str] | None = None,
+        venue_event_id: str | None = None,
+        close_after: dt.datetime | None = None,
+        close_before: dt.datetime | None = None,
+        q: str | None = None,
+        sort: str | None = None,
+        order: str | None = None,
         resolved: bool | None = None,
         limit: int = 100,
     ) -> Paginated[Market]:
+        if resolved is not None:
+            if status is not None:
+                raise ConfigurationError("pass resolved or status, not both: resolved=True is status=['resolved'], resolved=False the three others")
+            status = ["resolved"] if resolved else ["open", "closed", "voided"]
+        st = UNSET if status is None else [_enum(ListMarketsStatusItem, s) for s in status]
+        sort_, order_ = _enum(ListMarketsSort, sort), _enum(ListMarketsOrder, order)
+
         def fetch(cursor: str | None) -> Page[Market]:
             parsed = self._sk._call(
-                list_markets, venue=_opt(venue), market_id=_opt(market_id), updated_since=_opt(_utc(updated_since)), limit=limit, cursor=_opt(cursor)
+                list_markets,
+                venue=_opt(venue),
+                market_id=_opt(market_id),
+                updated_since=_opt(_utc(updated_since)),
+                status=st,
+                category=_opt(category),
+                venue_event_id=_opt(venue_event_id),
+                close_after=_opt(_utc(close_after)),
+                close_before=_opt(_utc(close_before)),
+                q=_opt(q),
+                sort=sort_,
+                order=order_,
+                limit=limit,
+                cursor=_opt(cursor),
             )
             return Page(parsed.data, parsed.next_cursor)
 
-        keep = None if resolved is None else (lambda m: (m.status == "resolved") == resolved)
-        return Paginated(fetch, keep)
+        return Paginated(fetch)
 
     def get(self, venue: str, market_id: str) -> Market:
         return self._sk._call(get_market, venue, market_id)
@@ -119,7 +172,8 @@ class Markets(_Accessor):
 
 class Events(_Accessor):
     """sk.events(min_confidence=..., resolution_equal=..., venue=..., status=...)
-    lists matched events; sk.events.get(event_id) reads one."""
+    lists matched events; sk.events.get(event_id) reads one. sort is event_id
+    (the default) or published_at; order is asc (the default) or desc."""
 
     def __call__(
         self,
@@ -128,9 +182,12 @@ class Events(_Accessor):
         resolution_equal: bool | None = None,
         venue: str | None = None,
         status: str | None = None,
+        sort: str | None = None,
+        order: str | None = None,
         limit: int = 100,
     ) -> Paginated[MatchedEvent]:
         st = UNSET if status is None else ListMatchedEventsStatus(status)
+        sort_, order_ = _enum(ListMatchedEventsSort, sort), _enum(ListMatchedEventsOrder, order)
 
         def fetch(cursor: str | None) -> Page[MatchedEvent]:
             parsed = self._sk._call(
@@ -139,6 +196,8 @@ class Events(_Accessor):
                 resolution_equal=_opt(resolution_equal),
                 venue=_opt(venue),
                 status=st,
+                sort=sort_,
+                order=order_,
                 limit=limit,
                 cursor=_opt(cursor),
             )
@@ -243,7 +302,10 @@ class Candles(_Accessor):
 
 class Resolutions(_Accessor):
     """sk.resolutions(venue=..., market_id=[...], created_since=...) lists
-    resolution events, of up to 100 markets when market_id is given."""
+    resolution events, of up to 100 markets when market_id is given.
+    resolved_after and resolved_before keep the events whose resolved_at is
+    at or after the one and before the other. sort is venue (the default) or
+    resolved_at; order is asc (the default) or desc."""
 
     def __call__(
         self,
@@ -251,11 +313,26 @@ class Resolutions(_Accessor):
         venue: str | None = None,
         market_id: list[str] | None = None,
         created_since: dt.datetime | None = None,
+        resolved_after: dt.datetime | None = None,
+        resolved_before: dt.datetime | None = None,
+        sort: str | None = None,
+        order: str | None = None,
         limit: int = 100,
     ) -> Paginated[Resolution]:
+        sort_, order_ = _enum(ListResolutionsSort, sort), _enum(ListResolutionsOrder, order)
+
         def fetch(cursor: str | None) -> Page[Resolution]:
             parsed = self._sk._call(
-                list_resolutions, venue=_opt(venue), market_id=_opt(market_id), created_since=_opt(_utc(created_since)), limit=limit, cursor=_opt(cursor)
+                list_resolutions,
+                venue=_opt(venue),
+                market_id=_opt(market_id),
+                created_since=_opt(_utc(created_since)),
+                resolved_after=_opt(_utc(resolved_after)),
+                resolved_before=_opt(_utc(resolved_before)),
+                sort=sort_,
+                order=order_,
+                limit=limit,
+                cursor=_opt(cursor),
             )
             return Page(parsed.data, parsed.next_cursor)
 

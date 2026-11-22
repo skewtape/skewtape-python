@@ -8,6 +8,8 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_envelope import ErrorEnvelope
+from ...models.list_resolutions_order import ListResolutionsOrder
+from ...models.list_resolutions_sort import ListResolutionsSort
 from ...models.resolution_list import ResolutionList
 from ...types import UNSET, Response, Unset
 
@@ -17,6 +19,10 @@ def _get_kwargs(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
+    resolved_after: datetime.datetime | Unset = UNSET,
+    resolved_before: datetime.datetime | Unset = UNSET,
+    sort: ListResolutionsSort | Unset = ListResolutionsSort.VENUE,
+    order: ListResolutionsOrder | Unset = ListResolutionsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -35,6 +41,28 @@ def _get_kwargs(
     if not isinstance(created_since, Unset):
         json_created_since = created_since.isoformat()
     params["created_since"] = json_created_since
+
+    json_resolved_after: str | Unset = UNSET
+    if not isinstance(resolved_after, Unset):
+        json_resolved_after = resolved_after.isoformat()
+    params["resolved_after"] = json_resolved_after
+
+    json_resolved_before: str | Unset = UNSET
+    if not isinstance(resolved_before, Unset):
+        json_resolved_before = resolved_before.isoformat()
+    params["resolved_before"] = json_resolved_before
+
+    json_sort: str | Unset = UNSET
+    if not isinstance(sort, Unset):
+        json_sort = sort.value
+
+    params["sort"] = json_sort
+
+    json_order: str | Unset = UNSET
+    if not isinstance(order, Unset):
+        json_order = order.value
+
+    params["order"] = json_order
 
     params["limit"] = limit
 
@@ -107,18 +135,38 @@ def sync_detailed(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
+    resolved_after: datetime.datetime | Unset = UNSET,
+    resolved_before: datetime.datetime | Unset = UNSET,
+    sort: ListResolutionsSort | Unset = ListResolutionsSort.VENUE,
+    order: ListResolutionsOrder | Unset = ListResolutionsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | ResolutionList]:
     """List resolution events
 
-     Resolution events in (venue, market_id, seq) order. Filter by venue,
-    up to 100 market_id values, and created_since.
+     Resolution events in (venue, market_id, seq) order, or by resolved_at
+    with sort, ties broken by (venue, market_id, seq). venue and market_id
+    compare byte by byte (their UTF-8 bytes, so "B" comes before "a"), seq
+    as a number. order desc reverses the sort and its tie-breakers. An event with no resolved_at comes
+    after
+    every event that has one, in both orders, and no resolved_after or
+    resolved_before range matches it. Filters combine: an event is listed
+    when it passes every filter given.
+
+    Each database query of a list read is stopped past 10 seconds, and
+    the read answered 400 invalid_request; error.message names the filter
+    that narrows it. The bound is per query, not per page: one page can
+    take more than one query (the rows with no sort value are read after
+    the others).
 
     Args:
         venue (str | Unset):
         market_id (list[str] | Unset):
         created_since (datetime.datetime | Unset):
+        resolved_after (datetime.datetime | Unset):
+        resolved_before (datetime.datetime | Unset):
+        sort (ListResolutionsSort | Unset):  Default: ListResolutionsSort.VENUE.
+        order (ListResolutionsOrder | Unset):  Default: ListResolutionsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -134,6 +182,10 @@ def sync_detailed(
         venue=venue,
         market_id=market_id,
         created_since=created_since,
+        resolved_after=resolved_after,
+        resolved_before=resolved_before,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     )
@@ -151,18 +203,38 @@ def sync(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
+    resolved_after: datetime.datetime | Unset = UNSET,
+    resolved_before: datetime.datetime | Unset = UNSET,
+    sort: ListResolutionsSort | Unset = ListResolutionsSort.VENUE,
+    order: ListResolutionsOrder | Unset = ListResolutionsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | ResolutionList | None:
     """List resolution events
 
-     Resolution events in (venue, market_id, seq) order. Filter by venue,
-    up to 100 market_id values, and created_since.
+     Resolution events in (venue, market_id, seq) order, or by resolved_at
+    with sort, ties broken by (venue, market_id, seq). venue and market_id
+    compare byte by byte (their UTF-8 bytes, so "B" comes before "a"), seq
+    as a number. order desc reverses the sort and its tie-breakers. An event with no resolved_at comes
+    after
+    every event that has one, in both orders, and no resolved_after or
+    resolved_before range matches it. Filters combine: an event is listed
+    when it passes every filter given.
+
+    Each database query of a list read is stopped past 10 seconds, and
+    the read answered 400 invalid_request; error.message names the filter
+    that narrows it. The bound is per query, not per page: one page can
+    take more than one query (the rows with no sort value are read after
+    the others).
 
     Args:
         venue (str | Unset):
         market_id (list[str] | Unset):
         created_since (datetime.datetime | Unset):
+        resolved_after (datetime.datetime | Unset):
+        resolved_before (datetime.datetime | Unset):
+        sort (ListResolutionsSort | Unset):  Default: ListResolutionsSort.VENUE.
+        order (ListResolutionsOrder | Unset):  Default: ListResolutionsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -179,6 +251,10 @@ def sync(
         venue=venue,
         market_id=market_id,
         created_since=created_since,
+        resolved_after=resolved_after,
+        resolved_before=resolved_before,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     ).parsed
@@ -190,18 +266,38 @@ async def asyncio_detailed(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
+    resolved_after: datetime.datetime | Unset = UNSET,
+    resolved_before: datetime.datetime | Unset = UNSET,
+    sort: ListResolutionsSort | Unset = ListResolutionsSort.VENUE,
+    order: ListResolutionsOrder | Unset = ListResolutionsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | ResolutionList]:
     """List resolution events
 
-     Resolution events in (venue, market_id, seq) order. Filter by venue,
-    up to 100 market_id values, and created_since.
+     Resolution events in (venue, market_id, seq) order, or by resolved_at
+    with sort, ties broken by (venue, market_id, seq). venue and market_id
+    compare byte by byte (their UTF-8 bytes, so "B" comes before "a"), seq
+    as a number. order desc reverses the sort and its tie-breakers. An event with no resolved_at comes
+    after
+    every event that has one, in both orders, and no resolved_after or
+    resolved_before range matches it. Filters combine: an event is listed
+    when it passes every filter given.
+
+    Each database query of a list read is stopped past 10 seconds, and
+    the read answered 400 invalid_request; error.message names the filter
+    that narrows it. The bound is per query, not per page: one page can
+    take more than one query (the rows with no sort value are read after
+    the others).
 
     Args:
         venue (str | Unset):
         market_id (list[str] | Unset):
         created_since (datetime.datetime | Unset):
+        resolved_after (datetime.datetime | Unset):
+        resolved_before (datetime.datetime | Unset):
+        sort (ListResolutionsSort | Unset):  Default: ListResolutionsSort.VENUE.
+        order (ListResolutionsOrder | Unset):  Default: ListResolutionsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -217,6 +313,10 @@ async def asyncio_detailed(
         venue=venue,
         market_id=market_id,
         created_since=created_since,
+        resolved_after=resolved_after,
+        resolved_before=resolved_before,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     )
@@ -232,18 +332,38 @@ async def asyncio(
     venue: str | Unset = UNSET,
     market_id: list[str] | Unset = UNSET,
     created_since: datetime.datetime | Unset = UNSET,
+    resolved_after: datetime.datetime | Unset = UNSET,
+    resolved_before: datetime.datetime | Unset = UNSET,
+    sort: ListResolutionsSort | Unset = ListResolutionsSort.VENUE,
+    order: ListResolutionsOrder | Unset = ListResolutionsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | ResolutionList | None:
     """List resolution events
 
-     Resolution events in (venue, market_id, seq) order. Filter by venue,
-    up to 100 market_id values, and created_since.
+     Resolution events in (venue, market_id, seq) order, or by resolved_at
+    with sort, ties broken by (venue, market_id, seq). venue and market_id
+    compare byte by byte (their UTF-8 bytes, so "B" comes before "a"), seq
+    as a number. order desc reverses the sort and its tie-breakers. An event with no resolved_at comes
+    after
+    every event that has one, in both orders, and no resolved_after or
+    resolved_before range matches it. Filters combine: an event is listed
+    when it passes every filter given.
+
+    Each database query of a list read is stopped past 10 seconds, and
+    the read answered 400 invalid_request; error.message names the filter
+    that narrows it. The bound is per query, not per page: one page can
+    take more than one query (the rows with no sort value are read after
+    the others).
 
     Args:
         venue (str | Unset):
         market_id (list[str] | Unset):
         created_since (datetime.datetime | Unset):
+        resolved_after (datetime.datetime | Unset):
+        resolved_before (datetime.datetime | Unset):
+        sort (ListResolutionsSort | Unset):  Default: ListResolutionsSort.VENUE.
+        order (ListResolutionsOrder | Unset):  Default: ListResolutionsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -261,6 +381,10 @@ async def asyncio(
             venue=venue,
             market_id=market_id,
             created_since=created_since,
+            resolved_after=resolved_after,
+            resolved_before=resolved_before,
+            sort=sort,
+            order=order,
             limit=limit,
             cursor=cursor,
         )

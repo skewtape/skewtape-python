@@ -40,9 +40,11 @@ import argparse
 import inspect
 import json
 import math
+import os
 import re
 import sys
 import textwrap
+import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -53,6 +55,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+import pyarrow.parquet as pq  # noqa: E402
 from matplotlib import dates as mdates, font_manager  # noqa: E402
 
 from skewtape import verify_checksums  # noqa: E402
@@ -79,7 +82,6 @@ SVG_FONTS = "Recursive, 'Helvetica Neue', Arial, sans-serif"
 VENUE_NAMES = {
     "polymarket": "Polymarket",
     "kalshi": "Kalshi",
-    "kalshi_dflow": "Kalshi (DFlow)",
     "limitless": "Limitless",
     "myriad": "Myriad",
     "predictfun": "predict.fun",
@@ -88,7 +90,7 @@ VENUE_NAMES = {
 }
 
 # Kalshi quotes Yes and No from one book: its No is one dollar less its Yes.
-ONE_BOOK_VENUES = {"kalshi", "kalshi_dflow"}
+ONE_BOOK_VENUES = {"kalshi"}
 
 WIDTH_IN, HEIGHT_IN, DPI = 8.0, 4.5, 150  # 1200 x 675 pixels
 
@@ -141,16 +143,32 @@ def period_day(ts: str) -> str:
     return pd.Timestamp(ts).strftime("%Y-%m-%d %H:%M")
 
 
+def read_parquet(path: Path) -> pd.DataFrame:
+    """A Parquet file as a DataFrame, read by pyarrow from its path.
+
+    pandas.read_parquet hands pyarrow an open Python file, so the buffers it
+    reads are Python objects, and pyarrow's IO threads can release the last
+    of them after the read returns. When the script stops right after
+    reading (a --title naming no event of the bundle), the interpreter exits
+    while such a release waits for the GIL, and pyarrow's thread pool waits
+    for it at exit: the process hangs until killed (seen once in CI;
+    reproduced on Linux 2 times in 2,000 runs, 12 at a time). Read from the path, the
+    buffers are pyarrow's own. A loaded machine could still stall in the
+    interpreter's teardown now and then, so run() leaves without it.
+    """
+    return pq.read_table(str(path)).to_pandas()
+
+
 def load(folder: Path) -> Bundle:
     """Reads an unzipped bundle, once its files match CHECKSUMS.sha256."""
     verify_checksums(folder)
     manifest = json.loads((folder / "manifest.json").read_text())
-    candles = pd.read_parquet(folder / "candles.parquet")
+    candles = read_parquet(folder / "candles.parquet")
     return Bundle(
         manifest=manifest,
-        events=pd.read_parquet(folder / "matched_events.parquet"),
-        markets=pd.read_parquet(folder / "markets.parquet"),
-        fees=pd.read_parquet(folder / "fees.parquet"),
+        events=read_parquet(folder / "matched_events.parquet"),
+        markets=read_parquet(folder / "markets.parquet"),
+        fees=read_parquet(folder / "fees.parquet"),
         hourly=candles[candles["res"] == "1h"][["venue", "market_id", "token_id", "ts", "close"]],
     )
 
@@ -206,20 +224,43 @@ def fee_withheld(b: Bundle, venue: str) -> bool:
                for v in b.manifest.get("venues", []))
 
 
+def is_joined(venue: str, category) -> bool:
+    """Whether a fee_category joins several rows' names ("finance|mentions"),
+    as a Polymarket market's can (the Fees page)."""
+    return venue == "polymarket" and isinstance(category, str) and "|" in category
+
+
+def charges(row: pd.Series):
+    """What a fee row charges by: everything but its name, period and source."""
+    params = [tuple(sorted((p["key"], int(p["value"])) for p in row.get(c, []))) for c in ("taker_params", "maker_rebate_params")]
+    return row["formula"], row["rounding"], None if pd.isna(row["min_fee_micros"]) else int(row["min_fee_micros"]), *params
+
+
+def row_in_force(b: Bundle, venue: str, category: str, ts: pd.Timestamp) -> pd.Series | None:
+    rows = b.fees[(b.fees["venue"] == venue) & (b.fees["category"] == category) & (b.fees["effective_from"] <= ts)]
+    rows = rows[rows["effective_to"].isna() | (rows["effective_to"] > ts)]
+    return None if rows.empty else rows.sort_values("effective_from").iloc[-1]
+
+
 def fee_row(b: Bundle, venue: str, category, ts: pd.Timestamp) -> pd.Series | None:
     """The fee row in force for a market of venue and category at ts, as the
     Fees page and tape's fees.Select choose it: the category's row, or else
-    the venue's "*" row, which covers every category. None when the fee is
-    unknown: a category the bundle withholds (never the "*" row's), or no
-    row in force."""
+    the venue's "*" row, which covers every category; for joined names, the
+    terms their rows share while every one is in force and charges alike,
+    never the "*" row's. None when the fee is unknown: a category the bundle
+    withholds (never the "*" row's), or no row in force."""
     missing = category is None or pd.isna(category)
     if missing and fee_withheld(b, venue):
         return None
+    if is_joined(venue, category):
+        rows = [row_in_force(b, venue, name, ts) for name in category.split("|")]
+        if any(r is None for r in rows) or len({charges(r) for r in rows}) != 1:
+            return None
+        return rows[0].copy()
     for cat in ([] if missing else [category]) + ["*"]:
-        rows = b.fees[(b.fees["venue"] == venue) & (b.fees["category"] == cat) & (b.fees["effective_from"] <= ts)]
-        rows = rows[rows["effective_to"].isna() | (rows["effective_to"] > ts)]
-        if not rows.empty:
-            return rows.sort_values("effective_from").iloc[-1]
+        row = row_in_force(b, venue, cat, ts)
+        if row is not None:
+            return row
     return None
 
 
@@ -248,12 +289,15 @@ def fee_per_contract(fee: FeeSchedule | None, price: float) -> float:
 
 def fee_known(b: Bundle, venue: str, category) -> bool:
     """Whether a market of venue and category has any fee row, its
-    category's or the venue's "*" row, and the bundle does not withhold its
-    category: the event selection's test; each hour still reads the row in
-    force."""
+    category's or the venue's "*" row (for joined names, a row of each), and
+    the bundle does not withhold its category: the event selection's test;
+    each hour still reads the row in force."""
     missing = category is None or pd.isna(category)
     if missing and fee_withheld(b, venue):
         return False
+    if is_joined(venue, category):
+        mine = b.fees.loc[b.fees["venue"] == venue, "category"]
+        return all((mine == name).any() for name in category.split("|"))
     cats = ["*"] if missing else [category, "*"]
     return bool(((b.fees["venue"] == venue) & b.fees["category"].isin(cats)).any())
 
@@ -679,5 +723,45 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def run(argv: list[str] | None = None) -> None:
+    """Runs main and leaves the process without the interpreter's teardown,
+    which could leave a finished run hanging: a refused --title hung there
+    in CI on 16 Nov, and on Linux under load with either Parquet read.
+    Everything the script writes is closed by then; stdout and stderr are
+    flushed here. The exit codes are Python's: main's, a SystemExit's, 1 for
+    an error (its traceback printed) and 130 for Ctrl-C. In a person's
+    session (IPython's %run in a notebook, a REPL, python -i) it returns
+    when the code is 0 and raises SystemExit otherwise, so the kernel or the
+    prompt lives on, with no traceback after a run that went well."""
+    try:
+        code = main(argv)
+    except SystemExit as stop:
+        code = stop.code
+    except KeyboardInterrupt:
+        code = 130
+    except BaseException:  # noqa: BLE001 - reported, then the same exit
+        traceback.print_exc()
+        code = 1
+    if isinstance(code, str):
+        print(code, file=sys.stderr)
+        code = 1
+    code = 0 if code is None else int(code)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if interactive():
+        if code:
+            raise SystemExit(code)
+        return
+    os._exit(code)
+
+
+def interactive() -> bool:
+    """Whether a person's session runs the script, which os._exit would end:
+    IPython (Jupyter's %run), an interactive interpreter, or one that opens
+    its prompt after the script (python -i, PYTHONINSPECT), which sets no
+    sys.ps1 until then."""
+    return hasattr(sys, "ps1") or bool(sys.flags.inspect) or "IPython" in sys.modules
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    run()

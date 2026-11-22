@@ -7,6 +7,8 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_envelope import ErrorEnvelope
+from ...models.list_matched_events_order import ListMatchedEventsOrder
+from ...models.list_matched_events_sort import ListMatchedEventsSort
 from ...models.list_matched_events_status import ListMatchedEventsStatus
 from ...models.matched_event_list import MatchedEventList
 from ...types import UNSET, Response, Unset
@@ -18,6 +20,8 @@ def _get_kwargs(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
+    sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -35,6 +39,18 @@ def _get_kwargs(
         json_status = status.value
 
     params["status"] = json_status
+
+    json_sort: str | Unset = UNSET
+    if not isinstance(sort, Unset):
+        json_sort = sort.value
+
+    params["sort"] = json_sort
+
+    json_order: str | Unset = UNSET
+    if not isinstance(order, Unset):
+        json_order = order.value
+
+    params["order"] = json_order
 
     params["limit"] = limit
 
@@ -108,21 +124,29 @@ def sync_detailed(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
+    sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | MatchedEventList]:
     """List matched events
 
-     Matched events in event_id order. Filters: min_confidence,
-    resolution_equal, venue (any active member), status. Free and History
-    keep events whose resolves_at is null or at most 30 days in the past.
-    Plans see status approved only.
+     Matched events in event_id order, or by published_at with sort, ties
+    broken by event_id; event_id compares byte by byte. order desc
+    reverses the sort and its tie-breaker.
+    An event with no published_at comes after every event that has one,
+    in both orders. Filters: min_confidence, resolution_equal, venue (any
+    active member), status. Free and History keep events whose resolves_at
+    is null or at most 30 days in the past. Plans see status approved
+    only.
 
     Args:
         min_confidence (float | Unset):
         resolution_equal (bool | Unset):
         venue (str | Unset):
         status (ListMatchedEventsStatus | Unset):
+        sort (ListMatchedEventsSort | Unset):  Default: ListMatchedEventsSort.EVENT_ID.
+        order (ListMatchedEventsOrder | Unset):  Default: ListMatchedEventsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -139,6 +163,8 @@ def sync_detailed(
         resolution_equal=resolution_equal,
         venue=venue,
         status=status,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     )
@@ -157,21 +183,29 @@ def sync(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
+    sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | MatchedEventList | None:
     """List matched events
 
-     Matched events in event_id order. Filters: min_confidence,
-    resolution_equal, venue (any active member), status. Free and History
-    keep events whose resolves_at is null or at most 30 days in the past.
-    Plans see status approved only.
+     Matched events in event_id order, or by published_at with sort, ties
+    broken by event_id; event_id compares byte by byte. order desc
+    reverses the sort and its tie-breaker.
+    An event with no published_at comes after every event that has one,
+    in both orders. Filters: min_confidence, resolution_equal, venue (any
+    active member), status. Free and History keep events whose resolves_at
+    is null or at most 30 days in the past. Plans see status approved
+    only.
 
     Args:
         min_confidence (float | Unset):
         resolution_equal (bool | Unset):
         venue (str | Unset):
         status (ListMatchedEventsStatus | Unset):
+        sort (ListMatchedEventsSort | Unset):  Default: ListMatchedEventsSort.EVENT_ID.
+        order (ListMatchedEventsOrder | Unset):  Default: ListMatchedEventsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -189,6 +223,8 @@ def sync(
         resolution_equal=resolution_equal,
         venue=venue,
         status=status,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     ).parsed
@@ -201,21 +237,29 @@ async def asyncio_detailed(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
+    sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | MatchedEventList]:
     """List matched events
 
-     Matched events in event_id order. Filters: min_confidence,
-    resolution_equal, venue (any active member), status. Free and History
-    keep events whose resolves_at is null or at most 30 days in the past.
-    Plans see status approved only.
+     Matched events in event_id order, or by published_at with sort, ties
+    broken by event_id; event_id compares byte by byte. order desc
+    reverses the sort and its tie-breaker.
+    An event with no published_at comes after every event that has one,
+    in both orders. Filters: min_confidence, resolution_equal, venue (any
+    active member), status. Free and History keep events whose resolves_at
+    is null or at most 30 days in the past. Plans see status approved
+    only.
 
     Args:
         min_confidence (float | Unset):
         resolution_equal (bool | Unset):
         venue (str | Unset):
         status (ListMatchedEventsStatus | Unset):
+        sort (ListMatchedEventsSort | Unset):  Default: ListMatchedEventsSort.EVENT_ID.
+        order (ListMatchedEventsOrder | Unset):  Default: ListMatchedEventsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -232,6 +276,8 @@ async def asyncio_detailed(
         resolution_equal=resolution_equal,
         venue=venue,
         status=status,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     )
@@ -248,21 +294,29 @@ async def asyncio(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
+    sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | MatchedEventList | None:
     """List matched events
 
-     Matched events in event_id order. Filters: min_confidence,
-    resolution_equal, venue (any active member), status. Free and History
-    keep events whose resolves_at is null or at most 30 days in the past.
-    Plans see status approved only.
+     Matched events in event_id order, or by published_at with sort, ties
+    broken by event_id; event_id compares byte by byte. order desc
+    reverses the sort and its tie-breaker.
+    An event with no published_at comes after every event that has one,
+    in both orders. Filters: min_confidence, resolution_equal, venue (any
+    active member), status. Free and History keep events whose resolves_at
+    is null or at most 30 days in the past. Plans see status approved
+    only.
 
     Args:
         min_confidence (float | Unset):
         resolution_equal (bool | Unset):
         venue (str | Unset):
         status (ListMatchedEventsStatus | Unset):
+        sort (ListMatchedEventsSort | Unset):  Default: ListMatchedEventsSort.EVENT_ID.
+        order (ListMatchedEventsOrder | Unset):  Default: ListMatchedEventsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -281,6 +335,8 @@ async def asyncio(
             resolution_equal=resolution_equal,
             venue=venue,
             status=status,
+            sort=sort,
+            order=order,
             limit=limit,
             cursor=cursor,
         )

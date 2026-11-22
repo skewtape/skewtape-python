@@ -34,8 +34,9 @@ class QuoteContextMember:
             blocked and quotes a masked one with its fee unknown.
              Example: False.
         fee (Fee | None): The fee row that prices the member's market at as_of; null unless fee_status is ok.
-        fee_category (None | str): The fee category that prices the member's market (markets.fee_category);
-            null when the market has none or the data policy withholds it.
+        fee_category (None | str): The fee category that prices the member's market (markets.fee_category,
+            which can join several names on Polymarket); null when the market
+            has none or the data policy withholds it.
              Example: quadratic:1.
         fee_per (QuoteContextMemberFeePer): How the venue charges a taker order that crosses several price
             levels: on the order's totals (order: Polymarket's taker fill

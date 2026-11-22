@@ -125,9 +125,9 @@ def test_readme_backtest_runs_against_the_mock(api: MockAPI, monkeypatch: pytest
 
 def test_readme_routing_block_runs() -> None:
     """The routing section's block runs as written, its names for the
-    developer's own values (an address, a code, signers, CLOB and DFlow
+    developer's own values (an address, a code, signers, CLOB
     accounts, a Hyperliquid builder) bound to stand-ins: it builds the
-    orders, the request and the approval, signs nothing and sends nothing."""
+    orders and the approval, signs nothing and sends nothing."""
     blocks = [b for b in re.findall(r"```python\n(.*?)\n```", README.read_text(), re.S) if "skewtape.route(" in b]
     assert len(blocks) == 1, "the README has one routing block"
     scope: dict = {
@@ -136,10 +136,6 @@ def test_readme_routing_block_runs() -> None:
         "your_builder_code": "0x" + "22" * 32,
         "your_signer": lambda typed_data: "0x" + "33" * 64 + "1b",
         "your_clob_api_key_id": "api-key-id",
-        "usdc_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "outcome_mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
-        "your_users_wallet": "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR",
-        "your_fee_token_account": "CktRuQ2mttgRGkXJtyksdKHjUdc2C4TgDzyB98oEzy8",
         "your_builder_address": "0x" + "44" * 20,
         "your_api_wallet_signer": lambda typed_data: "0x" + "55" * 64 + "1c",
     }
@@ -154,7 +150,6 @@ def test_readme_routing_block_runs() -> None:
     finally:
         httpx.Client.send = real_send  # type: ignore[method-assign]
     assert scope["order"].typed_data["message"]["builder"] == "0x" + "22" * 32
-    assert scope["request"].params["platformFeeScale"] == "50"
     assert scope["hl"].action["builder"] == {"b": "0x" + "44" * 20, "f": 10}
     assert scope["body"]["action"] == scope["hl"].action and scope["body"]["signature"]["v"] == 28
     assert scope["approval"].action["builder"] == "0x" + "44" * 20

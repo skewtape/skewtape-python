@@ -161,22 +161,9 @@ def read_kalshi_book(req: BookRequest, http: httpx.Client) -> Book:
     return Book(levels, size_step_micro=KALSHI_FRACTION_MICRO if fractional else MICRO)
 
 
-def read_kalshi_book_through_dflow(req: BookRequest, http: httpx.Client) -> Book:
-    """A kalshi_dflow member trades through DFlow (ADR-0016), whose orderbook
-    needs DFlow access, not set up yet, so the member is left out with that
-    reason, plainly; nothing reads the book another way. (A kalshi member is
-    read from Kalshi's own book: read_kalshi_book.)
-
-    TODO(decision): DFlow's orderbook endpoint, its shape and the key it
-    needs (production access is by request). Until then a caller can pass its
-    own reader in book_readers."""
-    raise BookUnavailable("kalshi_dflow's book is read through DFlow's orderbook, and DFlow access is not set up yet")
-
-
 DEFAULT_BOOK_READERS: Mapping[str, BookReader] = {
     "polymarket": read_polymarket_book,
     "kalshi": read_kalshi_book,
-    "kalshi_dflow": read_kalshi_book_through_dflow,
 }
 
 

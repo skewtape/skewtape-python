@@ -58,6 +58,28 @@ def test_select_fee_row_by_category_time_and_fallback() -> None:
     assert skewtape.select_fee_row(rows, "polymarket", "nfl_ncaaf", dt.datetime(2026, 8, 1, tzinfo=dt.timezone.utc)) is None
 
 
+def test_select_fee_row_joined_names() -> None:
+    def row(category: str, rate: int, start: str, end: str | None = None, share: int = 250000) -> dict:
+        return {"venue": "polymarket", "category": category, "effective_from": start, "effective_to": end, "formula": "quadratic", "rounding": "down",
+                "taker_params": {"rate_micros": rate, "round_step_micros": 10}, "maker_rebate_params": {"rebate_share_micros": share}}
+
+    rows = [row("a", 40000, "2026-10-01T00:00:00Z"), row("b", 40000, "2026-10-05T00:00:00Z", "2026-11-01T00:00:00Z"), row("c", 50000, "2026-10-01T00:00:00Z"),
+            row("d", 40000, "2026-10-01T00:00:00Z", share=200000), {**row("*", 0, "2026-09-01T00:00:00Z"), "formula": "zero", "taker_params": {}},
+            *({**row(name, 70000, "2026-10-01T00:00:00Z"), "venue": "other"} for name in ("a", "b", "*"))]
+    at = dt.datetime(2026, 10, 20, tzinfo=dt.timezone.utc)
+    got = skewtape.select_fee_row(rows, "polymarket", "a|b", at)
+    assert got is not None and got.category == "a|b" and got.taker_params["rate_micros"] == 40000
+    assert got.effective_from == dt.datetime(2026, 10, 5, tzinfo=dt.timezone.utc) and got.effective_to == dt.datetime(2026, 11, 1, tzinfo=dt.timezone.utc)
+    reversed_names = skewtape.select_fee_row(rows, "polymarket", "b|a", at)
+    assert (reversed_names.effective_from, reversed_names.effective_to) == (got.effective_from, got.effective_to)
+    assert skewtape.select_fee_row(rows, "polymarket", "a|b", dt.datetime(2026, 10, 2, tzinfo=dt.timezone.utc)) is None, "before b starts"
+    assert skewtape.select_fee_row(rows, "polymarket", "a|b", dt.datetime(2026, 11, 1, tzinfo=dt.timezone.utc)) is None, "b ended"
+    assert skewtape.select_fee_row(rows, "polymarket", "a|c", at) is None, "another rate"
+    assert skewtape.select_fee_row(rows, "polymarket", "a|d", at) is None, "another rebate share"
+    assert skewtape.select_fee_row(rows, "polymarket", "a|none", at) is None, "a name with no row"
+    assert skewtape.select_fee_row(rows, "other", "a|b", at).category == "*", "joined names are Polymarket's: another venue's key has no row of its name"
+
+
 def test_fee_errors() -> None:
     row = {"venue": "v", "category": "*", "effective_from": "2026-01-01T00:00:00Z", "formula": "quadratic", "rounding": "down", "taker_params": {"rate_micros": 70000}, "maker_rebate_params": {}}
     with pytest.raises(skewtape.FeeError):

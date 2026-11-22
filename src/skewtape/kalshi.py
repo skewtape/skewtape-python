@@ -47,7 +47,7 @@ from .version import __version__
 DEFAULT_KALSHI_BASE_URL = "https://external-api.kalshi.com/trade-api/v2"
 """The production Trade API host Kalshi's docs prefer (api.elections.kalshi.com
 stays supported; pass base_url= for it or for the demo host)."""
-KALSHI_VENUES = frozenset({"kalshi", "kalshi_dflow"})
+KALSHI_VENUES = frozenset({"kalshi"})
 """The matched-event member venues whose market_id is a Kalshi ticker."""
 PERIODS = {"1m": 1, "1h": 60, "1d": 1440}
 """Candlestick sizes, as sk.candles names them, to Kalshi's period_interval
@@ -358,8 +358,8 @@ def _member_fields(member: Any) -> tuple[str | None, str | None, str | None]:
 
 def kalshi_tickers(event: Any, *, include_inactive: bool = False) -> list[str]:
     """The Kalshi tickers of a matched event: the market_id of its members on
-    kalshi and kalshi_dflow (both use the ticker as the id), active ones
-    unless include_inactive, in member order, each once."""
+    kalshi (the ticker is the id), active ones unless include_inactive,
+    in member order, each once."""
     members = event.get("members") if isinstance(event, Mapping) else getattr(event, "members", None)
     out: list[str] = []
     for member in members or []:
@@ -532,8 +532,8 @@ class Kalshi:
 
     def tickers(self, event: Any, *, include_inactive: bool = False) -> list[str]:
         """The Kalshi tickers of a Skewtape matched event (sk.events.get):
-        the market_id of its kalshi and kalshi_dflow members, which share the
-        ticker, active ones unless include_inactive."""
+        the market_id of its kalshi members (the ticker is the id), active
+        ones unless include_inactive."""
         return kalshi_tickers(event, include_inactive=include_inactive)
 
     def markets_for(self, event: Any, *, include_inactive: bool = False) -> list[KalshiMarket]:

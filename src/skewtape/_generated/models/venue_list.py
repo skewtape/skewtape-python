@@ -7,7 +7,10 @@ from typing import TYPE_CHECKING, Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..types import UNSET, Unset
+
 if TYPE_CHECKING:
+    from ..models.planned_venue import PlannedVenue
     from ..models.venue import Venue
 
 
@@ -22,10 +25,15 @@ class VenueList:
         geoblock_policy (str): The name of the data policy in force for every request:
             embedded is the one the data rights page describes.
              Example: embedded.
+        planned (list[PlannedVenue] | Unset): Venues Skewtape plans to serve and does not serve yet, listed
+            alongside `data`, which holds only the venues it serves. Identity
+            fields only: no rights, history or coverage. Empty when none is
+            planned.
     """
 
     data: list[Venue]
     geoblock_policy: str
+    planned: list[PlannedVenue] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -36,6 +44,13 @@ class VenueList:
 
         geoblock_policy = self.geoblock_policy
 
+        planned: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.planned, Unset):
+            planned = []
+            for planned_item_data in self.planned:
+                planned_item = planned_item_data.to_dict()
+                planned.append(planned_item)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -44,11 +59,14 @@ class VenueList:
                 "geoblock_policy": geoblock_policy,
             }
         )
+        if planned is not UNSET:
+            field_dict["planned"] = planned
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.planned_venue import PlannedVenue
         from ..models.venue import Venue
 
         d = dict(src_dict)
@@ -61,9 +79,19 @@ class VenueList:
 
         geoblock_policy = d.pop("geoblock_policy")
 
+        _planned = d.pop("planned", UNSET)
+        planned: list[PlannedVenue] | Unset = UNSET
+        if _planned is not UNSET:
+            planned = []
+            for planned_item_data in _planned:
+                planned_item = PlannedVenue.from_dict(planned_item_data)
+
+                planned.append(planned_item)
+
         venue_list = cls(
             data=data,
             geoblock_policy=geoblock_policy,
+            planned=planned,
         )
 
         venue_list.additional_properties = d

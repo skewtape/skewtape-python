@@ -3,8 +3,8 @@ ADR-0016, ARCHITECTURE 13.3).
 
 route() builds and checks an order, and stops there: it never signs, never
 sends, never takes a private key, and needs no Skewtape key. Every code and
-fee it carries is the developer's own: the Polymarket builder code, the DFlow
-fee account and fee. Omitting them sends none, and no Skewtape value exists
+fee it carries is the developer's own: the Polymarket builder code and the
+Hyperliquid builder fee. Omitting them sends none, and no Skewtape value exists
 in this package (a test scans it). The developer is responsible for their
 users: who may trade where, and under which terms (sk.geoblock helps with
 Polymarket's).
@@ -366,139 +366,17 @@ def polymarket_order(
     return PolymarketOrder(typed_data=typed_data, order_type=order_type, expiration=exp, side=side)
 
 
-# --- DFlow -------------------------------------------------------------------
-
-# The Trading API that returns the unsigned transaction: GET /order on
-# https://quote-api.dflow.net (pond.dflow.net/get-started/endpoints.md), with
-# the developer's own key in the x-api-key header ("All calls to the
-# production endpoints must use an API key", pond.dflow.net/get-started/api-key.md).
-DFLOW_TRADING_API = "https://quote-api.dflow.net"
-DFLOW_API_KEY_HEADER = "x-api-key"
-# platformFeeScale: "Optional platform fee scale for World prediction market
-# swaps and async prediction market swaps, with 3 decimals ... Must be >= 0
-# and < 1000. For example, a value of 50 means 0.050." platformFeeBps: a fixed
-# fee in basis points, for spot trades (pond.dflow.net/spot/trading/platform-fees.md).
-DFLOW_FEE_SCALE_MAX = 999
-DFLOW_FEE_BPS_MAX = 10_000
-DFLOW_FEE_MODES = ("outputMint", "inputMint")
-_BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
-
-
-def _solana_address(name: str, value: str) -> str:
-    """A base58 Solana address: 32 bytes once decoded."""
-    if not isinstance(value, str) or not 32 <= len(value) <= 44 or any(c not in _BASE58 for c in value):
-        raise RouteError(f"{name}: {value!r} is not a base58 Solana address")
-    n = 0
-    for c in value:
-        n = n * 58 + _BASE58.index(c)
-    raw = n.to_bytes((n.bit_length() + 7) // 8, "big") if n else b""
-    raw = b"\x00" * (len(value) - len(value.lstrip("1"))) + raw
-    if len(raw) != 32:
-        raise RouteError(f"{name}: {value!r} does not decode to 32 bytes")
-    return value
-
-
-@dataclass(frozen=True)
-class DFlowOrderRequest:
-    """The request that returns an unsigned DFlow transaction: GET `url` with
-    `params` and your own DFlow key in the x-api-key header. The response's
-    `transaction` (base64) is for your user to sign and submit. Nothing was
-    sent: route() never calls DFlow."""
-
-    url: str
-    params: dict[str, str] = field(default_factory=dict)
-    api_key_header: str = DFLOW_API_KEY_HEADER
-
-    @property
-    def full_url(self) -> str:
-        return f"{self.url}?{urlencode(self.params)}"
-
-
-def dflow_order(
-    *,
-    input_mint: str,
-    output_mint: str,
-    amount: int,
-    user_public_key: str,
-    slippage_bps: int | str | None = None,
-    prediction_market_slippage_bps: int | None = None,
-    platform_fee_scale: int | None = None,
-    platform_fee_bps: int | None = None,
-    platform_fee_mode: str | None = None,
-    fee_account: str | None = None,
-    base_url: str = DFLOW_TRADING_API,
-) -> DFlowOrderRequest:
-    """The DFlow order request for a trade of tokenized Kalshi outcome tokens
-    (or any DFlow trade), carrying the developer's own fee (ARCHITECTURE 13.3).
-
-    amount: the input amount in the input mint's base units. user_public_key:
-    your user's wallet, so the response carries the transaction to sign.
-    platform_fee_scale: your fee for a prediction market swap, 0 to 999 in
-    thousandths (DFlow's platformFeeScale; its docs give no formula). Or
-    platform_fee_bps: a fixed fee in basis points, DFlow's spot fee. Either
-    needs fee_account, your token account for the fee mint (the stablecoin
-    for a prediction market swap), which must exist before the trade. With no
-    fee, none is sent."""
-    params: dict[str, str] = {
-        "inputMint": _solana_address("input_mint", input_mint),
-        "outputMint": _solana_address("output_mint", output_mint),
-    }
-    if not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
-        raise RouteError("amount: a positive integer, in the input mint's base units")
-    params["amount"] = str(amount)
-    params["userPublicKey"] = _solana_address("user_public_key", user_public_key)
-    if slippage_bps is not None:
-        if slippage_bps != "auto" and (not isinstance(slippage_bps, int) or isinstance(slippage_bps, bool) or not 0 <= slippage_bps <= 65535):
-            raise RouteError('slippage_bps: 0 to 65535, or "auto"')
-        params["slippageBps"] = str(slippage_bps)
-    if prediction_market_slippage_bps is not None:
-        if not isinstance(prediction_market_slippage_bps, int) or isinstance(prediction_market_slippage_bps, bool) or not 0 <= prediction_market_slippage_bps <= 65535:
-            raise RouteError("prediction_market_slippage_bps: 0 to 65535")
-        params["predictionMarketSlippageBps"] = str(prediction_market_slippage_bps)
-    if platform_fee_scale is not None and platform_fee_bps is not None:
-        raise RouteError("platform_fee_scale (a prediction market swap) or platform_fee_bps (spot), not both")
-    fee = 0
-    if platform_fee_scale is not None:
-        if not isinstance(platform_fee_scale, int) or isinstance(platform_fee_scale, bool) or not 0 <= platform_fee_scale <= DFLOW_FEE_SCALE_MAX:
-            raise RouteError(f"platform_fee_scale: 0 to {DFLOW_FEE_SCALE_MAX}, in thousandths (50 is 0.050)")
-        fee = platform_fee_scale
-        if fee:
-            params["platformFeeScale"] = str(fee)
-    if platform_fee_bps is not None:
-        if not isinstance(platform_fee_bps, int) or isinstance(platform_fee_bps, bool) or not 0 <= platform_fee_bps <= DFLOW_FEE_BPS_MAX:
-            raise RouteError(f"platform_fee_bps: 0 to {DFLOW_FEE_BPS_MAX}")
-        fee = platform_fee_bps
-        if fee:
-            params["platformFeeBps"] = str(fee)
-    if fee and fee_account is None:
-        raise RouteError("fee_account: your token account for the fee mint; DFlow requires it with a fee")
-    if not fee and fee_account is not None:
-        raise RouteError("fee_account without a fee: DFlow collects nothing, so send neither")
-    if fee_account is not None:
-        params["feeAccount"] = _solana_address("fee_account", fee_account)
-    if platform_fee_mode is not None:
-        if platform_fee_mode not in DFLOW_FEE_MODES:
-            raise RouteError(f"platform_fee_mode: one of {', '.join(DFLOW_FEE_MODES)}")
-        params["platformFeeMode"] = platform_fee_mode
-    if not isinstance(base_url, str) or not base_url.startswith("https://"):
-        raise RouteError("base_url: an https URL of DFlow's Trading API")
-    return DFlowOrderRequest(url=base_url.rstrip("/") + "/order", params=params)
-
-
 # --- route -------------------------------------------------------------------
 
-ROUTE_VENUES = ("polymarket", "kalshi_dflow", "hyperliquid")
+ROUTE_VENUES = ("polymarket", "hyperliquid")
 
 
-def route(venue: str, **order: Any) -> PolymarketOrder | DFlowOrderRequest | HyperliquidOrder:
-    """An unsigned order for venue ("polymarket", "kalshi_dflow" or
-    "hyperliquid", a HIP-4 outcome), with the developer's own builder code or
-    fee: see polymarket_order, dflow_order and hyperliquid_order for the
-    fields. It never signs, never sends, and takes no private key."""
+def route(venue: str, **order: Any) -> PolymarketOrder | HyperliquidOrder:
+    """An unsigned order for venue ("polymarket" or "hyperliquid", a HIP-4
+    outcome), with the developer's own builder code or fee: see
+    polymarket_order and hyperliquid_order for the fields. It never signs, never sends, and takes no private key."""
     if venue == "polymarket":
         return polymarket_order(**order)
-    if venue == "kalshi_dflow":
-        return dflow_order(**order)
     if venue == "hyperliquid":
         from .route_hyperliquid import hyperliquid_order
 
@@ -507,13 +385,10 @@ def route(venue: str, **order: Any) -> PolymarketOrder | DFlowOrderRequest | Hyp
 
 
 __all__ = [
-    "DFLOW_TRADING_API",
     "POLYMARKET_EXCHANGES",
     "ROUTE_VENUES",
-    "DFlowOrderRequest",
     "PolymarketOrder",
     "RouteError",
-    "dflow_order",
     "polymarket_amounts",
     "polymarket_order",
     "route",

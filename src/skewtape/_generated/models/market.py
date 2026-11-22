@@ -28,6 +28,9 @@ class Market:
         blocked (bool): True when the data policy withholds some of this row's fields for
             this request. Those fields are null and block_reason_code says why.
              Example: False.
+        first_seen_at (datetime.datetime): Time Skewtape first stored this market, UTC: what
+            sort=first_seen_at orders by.
+             Example: 2026-11-01T09:12:03Z.
         market_id (str): Venue-native market identifier. Example: KXKBORFI-26NOV030430SAMKTW-Y.
         outcomes (list[Outcome]): Selectable outcomes with labels and token ids.
         quality_flags (list[str]): Markers Skewtape sets on a market to treat with care, such as oracle_unlisted (a
@@ -42,19 +45,22 @@ class Market:
         close_at (datetime.datetime | None | Unset): Time the market closed for trading, UTC. Example:
             2026-11-03T10:00:16Z.
         fee_category (None | str | Unset): The fees.category row that prices this market's taker fee (schema
-            1.3.0), in force while the market was open: for Polymarket the fee
-            schedule category derived from the market's category label as the
-            venue publishes it (other when the label is unknown; null when the
-            label could name more than one row, such as Sports), for Kalshi
-            the series' fee_type and fee_multiplier as fee_type:multiplier
-            (quadratic:1), moved by a scheduled change only on the markets
-            open at its time. Null until the venue has told us, and null when
-            the data policy withholds it (it is derived from the market text).
+            1.3.0), in force while the market was open. For Polymarket, the
+            row with the terms the venue states for the market; when several
+            rows have the same terms, their names, sorted and joined by a
+            vertical bar (finance|mentions|politics|tech), any of which gives
+            the fee; null when no row has those terms. For Kalshi, the series'
+            fee_type and fee_multiplier as fee_type:multiplier (quadratic:1),
+            moved by a scheduled change only on the markets open at its time.
+            Null until the venue has told us, and null when the data policy
+            withholds it.
              Example: quadratic:1.
-        first_trade_at (datetime.datetime | None | Unset): Time of the first known trade, UTC. Example:
-            2026-11-01T09:14:52Z.
-        last_trade_at (datetime.datetime | None | Unset): Time of the latest known trade, UTC. Example:
-            2026-11-03T09:58:41Z.
+        first_trade_at (datetime.datetime | None | Unset): The first fill Skewtape holds for the market, UTC, not the
+            venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not
+            indexed yet. Example: 2026-11-01T09:14:52Z.
+        last_trade_at (datetime.datetime | None | Unset): The latest fill Skewtape holds for the market, UTC, not the
+            venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not
+            indexed yet. Example: 2026-11-03T09:58:41Z.
         open_at (datetime.datetime | None | Unset): Time the market opened for trading, UTC. Example:
             2026-11-01T09:11:00Z.
         question (None | str | Unset): Market question text as published by the venue. Example: Samsung Lions vs KT Wiz:
@@ -77,6 +83,7 @@ class Market:
 
     block_reason_code: None | str
     blocked: bool
+    first_seen_at: datetime.datetime
     market_id: str
     outcomes: list[Outcome]
     quality_flags: list[str]
@@ -103,6 +110,8 @@ class Market:
         block_reason_code = self.block_reason_code
 
         blocked = self.blocked
+
+        first_seen_at = self.first_seen_at.isoformat()
 
         market_id = self.market_id
 
@@ -203,6 +212,7 @@ class Market:
             {
                 "block_reason_code": block_reason_code,
                 "blocked": blocked,
+                "first_seen_at": first_seen_at,
                 "market_id": market_id,
                 "outcomes": outcomes,
                 "quality_flags": quality_flags,
@@ -252,6 +262,8 @@ class Market:
         block_reason_code = _parse_block_reason_code(d.pop("block_reason_code"))
 
         blocked = d.pop("blocked")
+
+        first_seen_at = datetime.datetime.fromisoformat(d.pop("first_seen_at"))
 
         market_id = d.pop("market_id")
 
@@ -408,6 +420,7 @@ class Market:
         market = cls(
             block_reason_code=block_reason_code,
             blocked=blocked,
+            first_seen_at=first_seen_at,
             market_id=market_id,
             outcomes=outcomes,
             quality_flags=quality_flags,

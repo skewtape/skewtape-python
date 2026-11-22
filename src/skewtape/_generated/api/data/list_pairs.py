@@ -7,6 +7,8 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_envelope import ErrorEnvelope
+from ...models.list_pairs_order import ListPairsOrder
+from ...models.list_pairs_sort import ListPairsSort
 from ...models.list_pairs_status import ListPairsStatus
 from ...models.pair_list import PairList
 from ...types import UNSET, Response, Unset
@@ -18,6 +20,8 @@ def _get_kwargs(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
+    sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -35,6 +39,18 @@ def _get_kwargs(
         json_status = status.value
 
     params["status"] = json_status
+
+    json_sort: str | Unset = UNSET
+    if not isinstance(sort, Unset):
+        json_sort = sort.value
+
+    params["sort"] = json_sort
+
+    json_order: str | Unset = UNSET
+    if not isinstance(order, Unset):
+        json_order = order.value
+
+    params["order"] = json_order
 
     params["limit"] = limit
 
@@ -108,19 +124,23 @@ def sync_detailed(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
+    sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | PairList]:
     """List two-member matched events
 
      Matched events with exactly two active members, in the pair shape.
-    The same filters and the same data as /v1/matched_events.
+    The same filters, sorts and data as /v1/matched_events.
 
     Args:
         min_confidence (float | Unset):
         resolution_equal (bool | Unset):
         venue (str | Unset):
         status (ListPairsStatus | Unset):
+        sort (ListPairsSort | Unset):  Default: ListPairsSort.EVENT_ID.
+        order (ListPairsOrder | Unset):  Default: ListPairsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -137,6 +157,8 @@ def sync_detailed(
         resolution_equal=resolution_equal,
         venue=venue,
         status=status,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     )
@@ -155,19 +177,23 @@ def sync(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
+    sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | PairList | None:
     """List two-member matched events
 
      Matched events with exactly two active members, in the pair shape.
-    The same filters and the same data as /v1/matched_events.
+    The same filters, sorts and data as /v1/matched_events.
 
     Args:
         min_confidence (float | Unset):
         resolution_equal (bool | Unset):
         venue (str | Unset):
         status (ListPairsStatus | Unset):
+        sort (ListPairsSort | Unset):  Default: ListPairsSort.EVENT_ID.
+        order (ListPairsOrder | Unset):  Default: ListPairsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -185,6 +211,8 @@ def sync(
         resolution_equal=resolution_equal,
         venue=venue,
         status=status,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     ).parsed
@@ -197,19 +225,23 @@ async def asyncio_detailed(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
+    sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[ErrorEnvelope | PairList]:
     """List two-member matched events
 
      Matched events with exactly two active members, in the pair shape.
-    The same filters and the same data as /v1/matched_events.
+    The same filters, sorts and data as /v1/matched_events.
 
     Args:
         min_confidence (float | Unset):
         resolution_equal (bool | Unset):
         venue (str | Unset):
         status (ListPairsStatus | Unset):
+        sort (ListPairsSort | Unset):  Default: ListPairsSort.EVENT_ID.
+        order (ListPairsOrder | Unset):  Default: ListPairsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -226,6 +258,8 @@ async def asyncio_detailed(
         resolution_equal=resolution_equal,
         venue=venue,
         status=status,
+        sort=sort,
+        order=order,
         limit=limit,
         cursor=cursor,
     )
@@ -242,19 +276,23 @@ async def asyncio(
     resolution_equal: bool | Unset = UNSET,
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
+    sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> ErrorEnvelope | PairList | None:
     """List two-member matched events
 
      Matched events with exactly two active members, in the pair shape.
-    The same filters and the same data as /v1/matched_events.
+    The same filters, sorts and data as /v1/matched_events.
 
     Args:
         min_confidence (float | Unset):
         resolution_equal (bool | Unset):
         venue (str | Unset):
         status (ListPairsStatus | Unset):
+        sort (ListPairsSort | Unset):  Default: ListPairsSort.EVENT_ID.
+        order (ListPairsOrder | Unset):  Default: ListPairsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
 
@@ -273,6 +311,8 @@ async def asyncio(
             resolution_equal=resolution_equal,
             venue=venue,
             status=status,
+            sort=sort,
+            order=order,
             limit=limit,
             cursor=cursor,
         )

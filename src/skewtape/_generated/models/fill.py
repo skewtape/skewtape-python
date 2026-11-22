@@ -54,6 +54,9 @@ class Fill:
         venue (str): Venue key that owns this market. Example: polymarket.
         block_number (int | None | Unset): Block number when known. Null when the venue has no blocks. Example:
             87998415.
+        chain_id (int | None | Unset): The chain the trade was published on, as its EIP-155 chain id: 137 Polygon, 1
+            Ethereum, 8453 Base, 56 BNB Smart Chain, 2741 Abstract, 59144 Linea; block_number is that chain's. Null when the
+            venue has no chain. Rows written before 1.4.0 read as their venue's chain. Example: 137.
         fee_raw (int | None | Unset): Exact fee in venue raw units when known. Example: 0.
     """
 
@@ -77,6 +80,7 @@ class Fill:
     tx_hash: str
     venue: str
     block_number: int | None | Unset = UNSET
+    chain_id: int | None | Unset = UNSET
     fee_raw: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -127,6 +131,12 @@ class Fill:
         else:
             block_number = self.block_number
 
+        chain_id: int | None | Unset
+        if isinstance(self.chain_id, Unset):
+            chain_id = UNSET
+        else:
+            chain_id = self.chain_id
+
         fee_raw: int | None | Unset
         if isinstance(self.fee_raw, Unset):
             fee_raw = UNSET
@@ -160,6 +170,8 @@ class Fill:
         )
         if block_number is not UNSET:
             field_dict["block_number"] = block_number
+        if chain_id is not UNSET:
+            field_dict["chain_id"] = chain_id
         if fee_raw is not UNSET:
             field_dict["fee_raw"] = fee_raw
 
@@ -226,6 +238,15 @@ class Fill:
 
         block_number = _parse_block_number(d.pop("block_number", UNSET))
 
+        def _parse_chain_id(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        chain_id = _parse_chain_id(d.pop("chain_id", UNSET))
+
         def _parse_fee_raw(data: object) -> int | None | Unset:
             if data is None:
                 return data
@@ -256,6 +277,7 @@ class Fill:
             tx_hash=tx_hash,
             venue=venue,
             block_number=block_number,
+            chain_id=chain_id,
             fee_raw=fee_raw,
         )
 

@@ -54,7 +54,7 @@ from .quote_math import (
     VenueUnreachableError,
     compute_quote,
 )
-from .route import DFlowOrderRequest, PolymarketOrder, RouteError, route
+from .route import PolymarketOrder, RouteError, route
 from .route_hyperliquid import HyperliquidApproveBuilderFee, HyperliquidOrder, hyperliquid_approve_builder_fee
 from .version import __version__
 
@@ -71,7 +71,6 @@ __all__ = [
     "ChecksumError",
     "Client",
     "ConfigurationError",
-    "DFlowOrderRequest",
     "FeeError",
     "FeeRow",
     "ForbiddenPlanError",
