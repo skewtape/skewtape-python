@@ -36,6 +36,7 @@ stream = [
 [project.urls]
 Documentation = "https://docs.skewtape.com"
 Source = "https://github.com/skewtape/skewtape-python"
+Issues = "https://github.com/skewtape/skewtape-python/issues"
 
 [dependency-groups]
 dev = [
