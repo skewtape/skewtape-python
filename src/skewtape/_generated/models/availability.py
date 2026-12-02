@@ -29,7 +29,8 @@ class Availability:
             as_of (str): The UTC date the answer is for (YYYY-MM-DD). Example: 2026-11-21.
             default (AvailabilityDefault): The effect where no rule applies.
             features (list[AvailabilityFeature]):
-            policy (str): The policy's name. embedded is production's, open staging's (no rule). Example: embedded.
+            policy (str): The policy's name: embedded is the service's own policy; open allows every venue on every action,
+                with no rule. Example: embedded.
             policy_sha256 (str): The sha256 of the policy document, so two answers from one document compare equal.
             rules (list[AvailabilityRule]): The rules that change what a request gets. Empty when every live venue is served
                 whole.

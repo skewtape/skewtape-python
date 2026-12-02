@@ -25,7 +25,7 @@ class VenueList:
         geoblock_policy (str): The name of the data policy in force for every request:
             embedded is the one the data rights page describes.
              Example: embedded.
-        planned (list[PlannedVenue] | Unset): Venues Skewtape plans to serve and does not serve yet, listed
+        planned (list[PlannedVenue] | Unset): Venues skewtape plans to serve and does not serve yet, listed
             alongside `data`, which holds only the venues it serves. Identity
             fields only: no rights, history or coverage. Empty when none is
             planned.

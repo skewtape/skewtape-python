@@ -21,7 +21,11 @@ class BundleList:
     Attributes:
         bundles (list[Bundle]): Bundles the account can download.
         locked_bundles (list[LockedBundle]): Bundles locked behind a higher plan, for the upgrade prompt.
-            Free always receives History and Builder entries here.
+            Free receives History (while checkout sells it) and Builder
+            entries, History a Builder entry, and Builder, while a snapshot
+            it did not buy is the latest published, an entry for it: plan is
+            pro, which includes it, and the description names History too
+            while checkout sells it.
     """
 
     bundles: list[Bundle]

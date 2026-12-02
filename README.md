@@ -1,6 +1,6 @@
 # skewtape
 
-Prediction-market data from every venue Skewtape serves, in one schema: markets, fills, candles, fees and resolutions, with matched events that link the same question across venues. This is the Python client for the [Skewtape API](https://docs.skewtape.com).
+Prediction-market data from every venue skewtape serves, in one schema: markets, fills, candles, fees and resolutions, with matched events that link the same question across venues. This is the Python client for the [skewtape API](https://docs.skewtape.com).
 
 ```bash
 pip install skewtape
@@ -63,7 +63,7 @@ for warning in q.warnings:
 
 ## Backtest: fee-aware P&L on the record
 
-`sk.backtest(trades)` replays trades you supply over the history Skewtape records and gives their P&L before and after fees. It is arithmetic on history: it forecasts nothing, suggests no trade and optimises nothing.
+`sk.backtest(trades)` replays trades you supply over the history skewtape records and gives their P&L before and after fees. It is arithmetic on history: it forecasts nothing, suggests no trade and optimises nothing.
 
 ```python
 # Two trades on a real Kalshi market that resolved yes on 3 Nov 2026; the prices are illustrative, not the market's.
@@ -81,7 +81,7 @@ for position in result.positions:
 - **What it reads.** The fee rows of the trades' venues, their markets and those markets' resolutions (a request per 100 markets), and the history windows above. Pass any of them (`fees=`, `markets=`, `resolutions=`, `fills=`, `candles=`) to read nothing for it.
 - **Fees.** The schedule row in force for the market's `fee_category` at the trade's time, as on [Fees](https://docs.skewtape.com/fees); `role="maker"` pays the maker fee where the venue charges one. A trade no row covers is refused, and the error names it. Where the data policy withholds a market's `fee_category` (the market row reads `blocked` true), give it on the trade (`fee_category=`), or pass `on_missing_fee="zero"` to count the fee as zero with a warning.
 - **Value.** At `as_of` (now by default), each position is worth what its market resolved to (1 a share for the outcome it resolved to, 0 for the other), or, still open, the last price on record. A market whose current word is a reversal (it resolved, then the venue's word changed) is valued as open, at the last price on record, so it needs the history read on its window. A voided market is valued only with `void_payout=`, since what a venue pays on a void is its rule. Nothing after `as_of` is read.
-- **Exact.** Amounts are integers in raw units (`totals.decimals`), prices exact fractions; `run_backtest(...)` is the same arithmetic over data you pass in, with no request. `conformance/backtest.json` pins it; the TypeScript SDK passes the same vectors, and every fee in them is checked against Skewtape's own fee code. `taker_fee_raw`, `maker_fee_raw` and `select_fee_row` are exported for fills you price yourself.
+- **Exact.** Amounts are integers in raw units (`totals.decimals`), prices exact fractions; `run_backtest(...)` is the same arithmetic over data you pass in, with no request. `conformance/backtest.json` pins it; the TypeScript SDK passes the same vectors, and every fee in them is checked against skewtape's own fee code. `taker_fee_raw`, `maker_fee_raw` and `select_fee_row` are exported for fills you price yourself.
 
 ## Live feed
 
@@ -101,7 +101,7 @@ with sk.stream(["trades"], venues=["kalshi"]) as stream:
 
 ## Kalshi, live and optional
 
-Skewtape's Kalshi data (markets, fills, candles, resolutions) comes from the calls above, under the Kalshi data licence. `sk.kalshi()` is something else: an optional live client that calls Kalshi's Trade API from your machine, under your own Kalshi membership, for a reading of the live venue beside that history. It is read only, writes nothing to disk, and never talks to a Skewtape host.
+skewtape's Kalshi data (markets, fills, candles, resolutions) comes from the calls above, under the Kalshi data licence. `sk.kalshi()` is something else: an optional live client that calls Kalshi's Trade API from your machine, under your own Kalshi membership, for a reading of the live venue beside that history. It is read only, writes nothing to disk, and never talks to a skewtape host.
 
 ```python
 kalshi = sk.kalshi()  # public requests; with your own key: sk.kalshi(access_key=key_id, private_key=pem)
@@ -124,27 +124,27 @@ sticks = kalshi.candlesticks("KXKBORFI-26NOV030430SAMKTW-Y", period="1h", since=
 - `kalshi.markets(status=, series_ticker=, event_ticker=, tickers=)`, `kalshi.market(ticker)`, `kalshi.trades(ticker=, since=, until=)`, `kalshi.orderbook(ticker, depth=)` and `kalshi.candlesticks(ticker, period=, since=, until=)` (`1m`, `1h` or `1d`; a Kalshi `1d` stick is a New York day). `kalshi.tickers(event)` and `kalshi.markets_for(event)` read a matched event's `kalshi` members, whose `market_id` is the Kalshi ticker.
 - Prices and counts are Kalshi's own strings; every row keeps the whole JSON object in `.raw`.
 - Kalshi serves older trades and settled markets from its `/historical` routes, past a cutoff that moves, and this client does not call them: for that history use `sk.fills` and `sk.markets`.
-- Your key goes in the arguments, from wherever you keep it; the client reads no environment variable. With one, every request is signed as Kalshi's docs describe (Ed25519 or RSA; `pip install 'skewtape[kalshi]'` brings the signing) and counts against your account's rate-limit tier. Without one the calls are public requests. Kalshi's terms and rate limits apply to them, not your Skewtape plan.
+- Your key goes in the arguments, from wherever you keep it; the client reads no environment variable. With one, every request is signed as Kalshi's docs describe (Ed25519 or RSA; `pip install 'skewtape[kalshi]'` brings the signing) and counts against your account's rate-limit tier. Without one the calls are public requests. Kalshi's terms and rate limits apply to them, not your skewtape plan.
 - A `429` is retried with a backoff (0.5, 1 and 2 seconds); any other error raises `KalshiError`, a `SkewtapeError` with Kalshi's `code`, `message` and `details`.
 
 ## Notebooks
 
 `notebooks/01_parity_spread.ipynb` measures the cross-venue parity spread on the free sample: for the members of a matched event that resolve alike, how far a Yes on one venue and a No on another stray from the one dollar they pay together, hour by hour, before and after each venue's taker fee. It reads the sample's Parquet files with pandas and makes no network call. The sample is not published yet ([docs.skewtape.com/history](https://docs.skewtape.com/history)); once it is, each sample ships the notebook too: unzip it and run the notebook there, or point `SKEWTAPE_SAMPLE_DIR` at the folder.
 
-Two more read a History snapshot (the History plan's files, not open yet), with pandas and DuckDB, and make no network call. Run them in the snapshot's folder, or point `SKEWTAPE_HISTORY_DIR` at it:
+Two more read a History snapshot (the History plan's files, or the latest snapshot on Pro; not open yet), with pandas and DuckDB, and make no network call. Run them in the snapshot's folder, or point `SKEWTAPE_HISTORY_DIR` at it:
 
 - `notebooks/02_longshot_pattern.ipynb`: price and outcome. Every trade in a market with a known result, in ten-cent price bins, with how often its token paid, after Qin and Yang (arXiv 2606.04217, Table 3).
 - `notebooks/03_maker_rebates.ipynb`: the fee table's maker rebates and maker fees, applied to every trade by venue, fee category and month, and the fee a venue reports set against the schedule's.
 
 They describe what happened in the data; they are not forecasts. `pip install pandas pyarrow matplotlib duckdb notebook` runs all three.
 
-`notebooks/charts.py` draws the website's three static charts from an unzipped bundle with this package: the parity spread of one matched event over time, a question two venues list under different rules, and the fee impact on a simple backtest. Each is an SVG and a PNG with the bundle's date in the image, and `charts.json` gives its caption and the code that draws it. It checks the bundle against its checksums, prices fees with the SDK's fee arithmetic, and makes no network call: `pip install skewtape pandas pyarrow matplotlib`, then `python notebooks/charts.py <unzipped bundle> <output folder>`. It holds every title, caption and rule note to the copy rules and stops on a break; `--title EVENT_ID=TEXT` and `--rule-note TEXT` replace the text.
+`notebooks/charts.py` draws the website's five static charts from an unzipped bundle with this package: the parity spread of one matched event over time, a question two venues list under different rules, the fee impact on a simple backtest, one event's price on two venues hour by hour around the same news, and what a taker fee takes at each price. `--charts` draws some of them. Each is an SVG and a PNG with the bundle's date in the image, and `charts.json` gives its caption and the code that draws it. It checks the bundle against its checksums, prices fees with the SDK's fee arithmetic, and makes no network call: `pip install skewtape pandas pyarrow matplotlib`, then `python notebooks/charts.py <unzipped bundle> <output folder>`. It holds every title, caption and rule note to the copy rules and stops on a break; `--title EVENT_ID=TEXT` and `--rule-note TEXT` replace the text.
 
 `skewtape._generated` is generated from the public OpenAPI document and never edited by hand; the facade above is this package. `AGENTS.md` tells a coding agent how to use it. The version's major and minor follow the API's version.
 
 ## Routing an order with your own code
 
-`skewtape.route(...)` (also `sk.route`) builds an unsigned order and stops there: it never signs, never sends, never takes a private key, and needs no Skewtape key. The builder code or fee it carries is yours; omit it and the order carries none. The package holds no Skewtape code or account, and a test keeps it that way.
+`skewtape.route(...)` (also `sk.route`) builds an unsigned order and stops there: it never signs, never sends, never takes a private key, and needs no skewtape key. The builder code or fee it carries is yours; omit it and the order carries none. The package holds no skewtape code or account, and a test keeps it that way.
 
 ```python
 import skewtape
@@ -178,4 +178,4 @@ approval = skewtape.hyperliquid_approve_builder_fee(builder=your_builder_address
 
 ## Licence
 
-MIT, copyright 2026 Blockbrainers SAS (Skewtape): see [LICENSE](LICENSE).
+MIT, copyright 2026 Blockbrainers SAS (skewtape): see [LICENSE](LICENSE).

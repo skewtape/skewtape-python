@@ -82,6 +82,10 @@ def sync_detailed(
     - each History snapshot a History purchase includes
       (skewtape-history-YYYY-MM), for a year from the purchase; a
       purchase refunded, or whose payment is disputed, includes none;
+    - on Pro, the latest published History snapshot, for as long as the
+      account is on Pro: this month's, or the month before's until this
+      month's is published; and the snapshot of the month before the
+      latest, for 7 days after the latest is published;
     - on Builder and Pro, every published monthly delta
       (skewtape-delta-YYYY-MM).
     locked_bundles lists what a higher plan unlocks.
@@ -120,6 +124,10 @@ def sync(
     - each History snapshot a History purchase includes
       (skewtape-history-YYYY-MM), for a year from the purchase; a
       purchase refunded, or whose payment is disputed, includes none;
+    - on Pro, the latest published History snapshot, for as long as the
+      account is on Pro: this month's, or the month before's until this
+      month's is published; and the snapshot of the month before the
+      latest, for 7 days after the latest is published;
     - on Builder and Pro, every published monthly delta
       (skewtape-delta-YYYY-MM).
     locked_bundles lists what a higher plan unlocks.
@@ -154,6 +162,10 @@ async def asyncio_detailed(
     - each History snapshot a History purchase includes
       (skewtape-history-YYYY-MM), for a year from the purchase; a
       purchase refunded, or whose payment is disputed, includes none;
+    - on Pro, the latest published History snapshot, for as long as the
+      account is on Pro: this month's, or the month before's until this
+      month's is published; and the snapshot of the month before the
+      latest, for 7 days after the latest is published;
     - on Builder and Pro, every published monthly delta
       (skewtape-delta-YYYY-MM).
     locked_bundles lists what a higher plan unlocks.
@@ -190,6 +202,10 @@ async def asyncio(
     - each History snapshot a History purchase includes
       (skewtape-history-YYYY-MM), for a year from the purchase; a
       purchase refunded, or whose payment is disputed, includes none;
+    - on Pro, the latest published History snapshot, for as long as the
+      account is on Pro: this month's, or the month before's until this
+      month's is published; and the snapshot of the month before the
+      latest, for 7 days after the latest is published;
     - on Builder and Pro, every published monthly delta
       (skewtape-delta-YYYY-MM).
     locked_bundles lists what a higher plan unlocks.

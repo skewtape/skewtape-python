@@ -30,8 +30,9 @@ class Resolution:
         outcome (None | str | Unset): The outcome this event sets or proposes, when it sets one. The outcome's label on
             Polymarket (1 or 2), and its token_id on Kalshi (yes or no), where both outcomes can carry one label. Example:
             yes.
-        resolved_at (datetime.datetime | None | Unset): Time associated with this resolution step, UTC. Example:
-            2026-11-03T10:06:17.298554Z.
+        resolved_at (datetime.datetime | None | Unset): Time associated with this resolution step, UTC. Polymarket US
+            publishes no settlement time, so for its rows this is the scheduled settlement bound: the earlier of the
+            market's close time and its last update at the venue. Example: 2026-11-03T10:06:17.298554Z.
         source_ref (None | str | Unset): Transaction hash or API reference for this event. Example:
             KXKBORFI-26NOV030430SAMKTW-Y.
         source_text (None | str | Unset): Source text that explains the resolution step. Example: If either team scores

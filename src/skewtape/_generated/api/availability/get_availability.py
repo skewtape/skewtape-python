@@ -76,7 +76,7 @@ def sync_detailed(
     that change what a request gets. For a venue and a feature, take the
     rule for the request's country first, then the "*" rule, then the
     default. No API key is needed, and the answer can be cached: it holds
-    no market data. Placing orders is not in it, since Skewtape never
+    no market data. Placing orders is not in it, since skewtape never
     routes an order.
 
     Args:
@@ -115,7 +115,7 @@ def sync(
     that change what a request gets. For a venue and a feature, take the
     rule for the request's country first, then the "*" rule, then the
     default. No API key is needed, and the answer can be cached: it holds
-    no market data. Placing orders is not in it, since Skewtape never
+    no market data. Placing orders is not in it, since skewtape never
     routes an order.
 
     Args:
@@ -149,7 +149,7 @@ async def asyncio_detailed(
     that change what a request gets. For a venue and a feature, take the
     rule for the request's country first, then the "*" rule, then the
     default. No API key is needed, and the answer can be cached: it holds
-    no market data. Placing orders is not in it, since Skewtape never
+    no market data. Placing orders is not in it, since skewtape never
     routes an order.
 
     Args:
@@ -186,7 +186,7 @@ async def asyncio(
     that change what a request gets. For a venue and a feature, take the
     rule for the request's country first, then the "*" rule, then the
     default. No API key is needed, and the answer can be cached: it holds
-    no market data. Placing orders is not in it, since Skewtape never
+    no market data. Placing orders is not in it, since skewtape never
     routes an order.
 
     Args:

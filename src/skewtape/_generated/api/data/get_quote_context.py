@@ -88,7 +88,7 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | QuoteContext]:
     """Get the context of a quote on one matched event
 
-     The one Skewtape call in sk.quote: one matched event's
+     The one skewtape call in sk.quote: one matched event's
     active members, each with the tokens of its outcomes, its outcome
     map, its market's fee category and the fee row that prices it at
     as_of, and the event's resolution_equal and rule_note. It carries no
@@ -127,7 +127,7 @@ def sync(
 ) -> ErrorEnvelope | QuoteContext | None:
     """Get the context of a quote on one matched event
 
-     The one Skewtape call in sk.quote: one matched event's
+     The one skewtape call in sk.quote: one matched event's
     active members, each with the tokens of its outcomes, its outcome
     map, its market's fee category and the fee row that prices it at
     as_of, and the event's resolution_equal and rule_note. It carries no
@@ -161,7 +161,7 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | QuoteContext]:
     """Get the context of a quote on one matched event
 
-     The one Skewtape call in sk.quote: one matched event's
+     The one skewtape call in sk.quote: one matched event's
     active members, each with the tokens of its outcomes, its outcome
     map, its market's fee category and the fee row that prices it at
     as_of, and the event's resolution_equal and rule_note. It carries no
@@ -198,7 +198,7 @@ async def asyncio(
 ) -> ErrorEnvelope | QuoteContext | None:
     """Get the context of a quote on one matched event
 
-     The one Skewtape call in sk.quote: one matched event's
+     The one skewtape call in sk.quote: one matched event's
     active members, each with the tokens of its outcomes, its outcome
     map, its market's fee category and the fee row that prices it at
     as_of, and the event's resolution_equal and rule_note. It carries no

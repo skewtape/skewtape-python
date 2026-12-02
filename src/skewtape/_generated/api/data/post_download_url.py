@@ -105,8 +105,12 @@ def sync_detailed(
     fetch it with a plain HTTP client.
 
     A bundle your plan or purchases do not include is 403
-    forbidden_plan, with error.plan naming the plan that unlocks it; an
-    unknown bundle, or a path its manifest does not list, is 404. A
+    forbidden_plan, with error.plan naming the plan that unlocks it (for
+    a snapshot, history, or pro for the latest ones while History is not
+    sold); an unknown bundle, or a path its manifest does not list, is
+    404. On Pro an older snapshot than the latest is 403 unless it was
+    bought: a new month's snapshot replaces the one before it, which
+    stays open for 7 days so that a download under way can finish. A
     bundle the data policy now withholds more of than when it was
     published is 403 blocked, with error.block_reason_code.
 
@@ -154,8 +158,12 @@ def sync(
     fetch it with a plain HTTP client.
 
     A bundle your plan or purchases do not include is 403
-    forbidden_plan, with error.plan naming the plan that unlocks it; an
-    unknown bundle, or a path its manifest does not list, is 404. A
+    forbidden_plan, with error.plan naming the plan that unlocks it (for
+    a snapshot, history, or pro for the latest ones while History is not
+    sold); an unknown bundle, or a path its manifest does not list, is
+    404. On Pro an older snapshot than the latest is 403 unless it was
+    bought: a new month's snapshot replaces the one before it, which
+    stays open for 7 days so that a download under way can finish. A
     bundle the data policy now withholds more of than when it was
     published is 403 blocked, with error.block_reason_code.
 
@@ -198,8 +206,12 @@ async def asyncio_detailed(
     fetch it with a plain HTTP client.
 
     A bundle your plan or purchases do not include is 403
-    forbidden_plan, with error.plan naming the plan that unlocks it; an
-    unknown bundle, or a path its manifest does not list, is 404. A
+    forbidden_plan, with error.plan naming the plan that unlocks it (for
+    a snapshot, history, or pro for the latest ones while History is not
+    sold); an unknown bundle, or a path its manifest does not list, is
+    404. On Pro an older snapshot than the latest is 403 unless it was
+    bought: a new month's snapshot replaces the one before it, which
+    stays open for 7 days so that a download under way can finish. A
     bundle the data policy now withholds more of than when it was
     published is 403 blocked, with error.block_reason_code.
 
@@ -245,8 +257,12 @@ async def asyncio(
     fetch it with a plain HTTP client.
 
     A bundle your plan or purchases do not include is 403
-    forbidden_plan, with error.plan naming the plan that unlocks it; an
-    unknown bundle, or a path its manifest does not list, is 404. A
+    forbidden_plan, with error.plan naming the plan that unlocks it (for
+    a snapshot, history, or pro for the latest ones while History is not
+    sold); an unknown bundle, or a path its manifest does not list, is
+    404. On Pro an older snapshot than the latest is 403 unless it was
+    bought: a new month's snapshot replaces the one before it, which
+    stays open for 7 days so that a download under way can finish. A
     bundle the data policy now withholds more of than when it was
     published is 403 blocked, with error.block_reason_code.
 

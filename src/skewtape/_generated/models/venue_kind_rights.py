@@ -29,7 +29,7 @@ class VenueKindRights:
             show raw here and be blocked for every request. See
             https://docs.skewtape.com/rights.
              Example: raw.
-        history_from (datetime.datetime | None | Unset): Earliest time Skewtape holds this kind from, or null when
+        history_from (datetime.datetime | None | Unset): Earliest time skewtape holds this kind from, or null when
             unknown. Example: 2020-09-01T00:00:00Z.
     """
 

@@ -77,12 +77,12 @@ def sync_detailed(
 ) -> Response[ErrorEnvelope | VenueList]:
     """List enabled venues
 
-     Every venue Skewtape serves: its key, whether it is in beta, notices
+     Every venue skewtape serves: its key, whether it is in beta, notices
     about its data (flags), the rights and earliest history of each kind
     of data, and how many of its closed markets have a final resolution.
-    Not paged. `planned` lists the venues Skewtape plans to serve and does
+    Not paged. `planned` lists the venues skewtape plans to serve and does
     not serve yet, with their identity only; each moves to `data` once
-    Skewtape serves it.
+    skewtape serves it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -107,12 +107,12 @@ def sync(
 ) -> ErrorEnvelope | VenueList | None:
     """List enabled venues
 
-     Every venue Skewtape serves: its key, whether it is in beta, notices
+     Every venue skewtape serves: its key, whether it is in beta, notices
     about its data (flags), the rights and earliest history of each kind
     of data, and how many of its closed markets have a final resolution.
-    Not paged. `planned` lists the venues Skewtape plans to serve and does
+    Not paged. `planned` lists the venues skewtape plans to serve and does
     not serve yet, with their identity only; each moves to `data` once
-    Skewtape serves it.
+    skewtape serves it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -133,12 +133,12 @@ async def asyncio_detailed(
 ) -> Response[ErrorEnvelope | VenueList]:
     """List enabled venues
 
-     Every venue Skewtape serves: its key, whether it is in beta, notices
+     Every venue skewtape serves: its key, whether it is in beta, notices
     about its data (flags), the rights and earliest history of each kind
     of data, and how many of its closed markets have a final resolution.
-    Not paged. `planned` lists the venues Skewtape plans to serve and does
+    Not paged. `planned` lists the venues skewtape plans to serve and does
     not serve yet, with their identity only; each moves to `data` once
-    Skewtape serves it.
+    skewtape serves it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -161,12 +161,12 @@ async def asyncio(
 ) -> ErrorEnvelope | VenueList | None:
     """List enabled venues
 
-     Every venue Skewtape serves: its key, whether it is in beta, notices
+     Every venue skewtape serves: its key, whether it is in beta, notices
     about its data (flags), the rights and earliest history of each kind
     of data, and how many of its closed markets have a final resolution.
-    Not paged. `planned` lists the venues Skewtape plans to serve and does
+    Not paged. `planned` lists the venues skewtape plans to serve and does
     not serve yet, with their identity only; each moves to `data` once
-    Skewtape serves it.
+    skewtape serves it.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

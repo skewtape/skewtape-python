@@ -28,12 +28,12 @@ class Market:
         blocked (bool): True when the data policy withholds some of this row's fields for
             this request. Those fields are null and block_reason_code says why.
              Example: False.
-        first_seen_at (datetime.datetime): Time Skewtape first stored this market, UTC: what
+        first_seen_at (datetime.datetime): Time skewtape first stored this market, UTC: what
             sort=first_seen_at orders by.
              Example: 2026-11-01T09:12:03Z.
         market_id (str): Venue-native market identifier. Example: KXKBORFI-26NOV030430SAMKTW-Y.
         outcomes (list[Outcome]): Selectable outcomes with labels and token ids.
-        quality_flags (list[str]): Markers Skewtape sets on a market to treat with care, such as oracle_unlisted (a
+        quality_flags (list[str]): Markers skewtape sets on a market to treat with care, such as oracle_unlisted (a
             Polymarket condition prepared by an oracle outside the listed set) or migration (a Polymarket Protocol V2 market
             that stands for an older one). Empty when there are none. Example: [].
         schema_version (str): Data schema version for this row. Example: 1.2.0.
@@ -55,11 +55,11 @@ class Market:
             Null until the venue has told us, and null when the data policy
             withholds it.
              Example: quadratic:1.
-        first_trade_at (datetime.datetime | None | Unset): The first fill Skewtape holds for the market, UTC, not the
-            venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not
+        first_trade_at (datetime.datetime | None | Unset): The first fill skewtape holds for the market, UTC, not the
+            venue's own record. Null for a market with no fill, and for every market of a venue whose fills skewtape has not
             indexed yet. Example: 2026-11-01T09:14:52Z.
-        last_trade_at (datetime.datetime | None | Unset): The latest fill Skewtape holds for the market, UTC, not the
-            venue's own record. Null for a market with no fill, and for every market of a venue whose fills Skewtape has not
+        last_trade_at (datetime.datetime | None | Unset): The latest fill skewtape holds for the market, UTC, not the
+            venue's own record. Null for a market with no fill, and for every market of a venue whose fills skewtape has not
             indexed yet. Example: 2026-11-03T09:58:41Z.
         open_at (datetime.datetime | None | Unset): Time the market opened for trading, UTC. Example:
             2026-11-01T09:11:00Z.
@@ -77,7 +77,7 @@ class Market:
         slug (None | str | Unset): Short public slug when the venue publishes one.
         venue_event_id (None | str | Unset): The venue's own grouping key for sibling markets, when it
             publishes one: for Polymarket, the id of the event or of the
-            neg-risk group the market belongs to. Not a Skewtape matched
+            neg-risk group the market belongs to. Not a skewtape matched
             event id.
     """
 

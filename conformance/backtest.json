@@ -4103,6 +4103,355 @@
       }
     },
     {
+      "name": "terms_fee_category",
+      "about": "A fee_category named by its row's terms is a category like any other: the row of that name in force at the trade's time, from its start on; before it the fee is unknown. The rows' start dates are synthetic, for this case only.",
+      "inputs": {
+        "as_of": "2026-11-23T00:00:00Z",
+        "fees": [
+          {
+            "venue": "polymarket",
+            "category": "crypto",
+            "effective_from": "2026-10-28T00:00:00Z",
+            "effective_to": null,
+            "formula": "quadratic",
+            "taker_params": {
+              "rate_micros": 70000,
+              "round_step_micros": 10
+            },
+            "maker_rebate_params": {
+              "rebate_share_micros": 200000
+            },
+            "min_fee_micros": null,
+            "rounding": "down",
+            "source_url": "https://docs.polymarket.com/trading/fees",
+            "schema_version": "1.0.0"
+          },
+          {
+            "venue": "polymarket",
+            "category": "sports",
+            "effective_from": "2026-10-28T00:00:00Z",
+            "effective_to": null,
+            "formula": "quadratic",
+            "taker_params": {
+              "rate_micros": 50000,
+              "round_step_micros": 10
+            },
+            "maker_rebate_params": {
+              "rebate_share_micros": 150000
+            },
+            "min_fee_micros": null,
+            "rounding": "down",
+            "source_url": "https://docs.polymarket.com/trading/fees",
+            "schema_version": "1.0.0"
+          },
+          {
+            "venue": "polymarket",
+            "category": "sports_v2",
+            "effective_from": "2026-10-28T00:00:00Z",
+            "effective_to": null,
+            "formula": "quadratic",
+            "taker_params": {
+              "rate_micros": 30000,
+              "round_step_micros": 10
+            },
+            "maker_rebate_params": {
+              "rebate_share_micros": 250000
+            },
+            "min_fee_micros": null,
+            "rounding": "down",
+            "source_url": "https://polymarket.com/fees",
+            "schema_version": "1.0.0"
+          },
+          {
+            "venue": "polymarket",
+            "category": "nfl_ncaaf",
+            "effective_from": "2026-10-01T00:00:00Z",
+            "effective_to": "2026-11-01T00:00:00Z",
+            "formula": "quadratic",
+            "taker_params": {
+              "rate_micros": 30000,
+              "round_step_micros": 10
+            },
+            "maker_rebate_params": {
+              "rebate_share_micros": 250000
+            },
+            "min_fee_micros": null,
+            "rounding": "down",
+            "source_url": "https://polymarket.com/fees",
+            "schema_version": "1.0.0"
+          },
+          {
+            "venue": "polymarket",
+            "category": "finance",
+            "effective_from": "2026-10-28T00:00:00Z",
+            "effective_to": null,
+            "formula": "quadratic",
+            "taker_params": {
+              "rate_micros": 40000,
+              "round_step_micros": 10
+            },
+            "maker_rebate_params": {
+              "rebate_share_micros": 250000
+            },
+            "min_fee_micros": null,
+            "rounding": "down",
+            "source_url": "https://docs.polymarket.com/trading/fees",
+            "schema_version": "1.0.0"
+          },
+          {
+            "venue": "polymarket",
+            "category": "geopolitics",
+            "effective_from": "2026-10-28T00:00:00Z",
+            "effective_to": null,
+            "formula": "zero",
+            "taker_params": {},
+            "maker_rebate_params": {},
+            "min_fee_micros": null,
+            "rounding": "none",
+            "source_url": "https://docs.polymarket.com/trading/fees",
+            "schema_version": "1.0.0"
+          },
+          {
+            "venue": "polymarket",
+            "category": "terms:10000:200000",
+            "effective_from": "2026-11-21T00:00:00Z",
+            "effective_to": null,
+            "formula": "quadratic",
+            "taker_params": {
+              "rate_micros": 10000,
+              "round_step_micros": 10
+            },
+            "maker_rebate_params": {
+              "rebate_share_micros": 200000
+            },
+            "min_fee_micros": null,
+            "rounding": "down",
+            "source_url": "https://docs.polymarket.com/trading/fees",
+            "schema_version": "1.0.0"
+          },
+          {
+            "venue": "polymarket",
+            "category": "terms:0:0",
+            "effective_from": "2026-10-28T00:00:00Z",
+            "effective_to": null,
+            "formula": "zero",
+            "taker_params": {},
+            "maker_rebate_params": {},
+            "min_fee_micros": null,
+            "rounding": "none",
+            "source_url": "https://docs.polymarket.com/trading/fees",
+            "schema_version": "1.0.0"
+          }
+        ],
+        "options": {
+          "on_missing_fee": "zero"
+        },
+        "markets": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms1",
+            "fee_category": "terms:10000:200000",
+            "status": "resolved",
+            "outcomes": [
+              {
+                "label": "1",
+                "token_id": "0xterms1-t1"
+              },
+              {
+                "label": "2",
+                "token_id": "0xterms1-t2"
+              }
+            ]
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms2",
+            "fee_category": "terms:0:0",
+            "status": "resolved",
+            "outcomes": [
+              {
+                "label": "1",
+                "token_id": "0xterms2-t1"
+              },
+              {
+                "label": "2",
+                "token_id": "0xterms2-t2"
+              }
+            ]
+          }
+        ],
+        "resolutions": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms1",
+            "seq": 1,
+            "event_type": "resolved",
+            "outcome": "1",
+            "resolved_at": "2026-11-22T00:00:00Z",
+            "created_at": "2026-11-22T00:00:00Z",
+            "is_current": true,
+            "source_kind": "chain"
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms2",
+            "seq": 1,
+            "event_type": "resolved",
+            "outcome": "1",
+            "resolved_at": "2026-11-22T00:00:00Z",
+            "created_at": "2026-11-22T00:00:00Z",
+            "is_current": true,
+            "source_kind": "chain"
+          }
+        ],
+        "trades": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms1",
+            "token_id": "0xterms1-t1",
+            "side": "buy",
+            "ts": "2026-11-20T23:59:59Z",
+            "size": "100",
+            "price": "0.4"
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms1",
+            "token_id": "0xterms1-t1",
+            "side": "buy",
+            "ts": "2026-11-21T00:00:00Z",
+            "size": "100",
+            "price": "0.4"
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms2",
+            "token_id": "0xterms2-t1",
+            "side": "buy",
+            "ts": "2026-11-03T00:00:00Z",
+            "size": "100",
+            "price": "0.4"
+          }
+        ]
+      },
+      "want": {
+        "as_of": "2026-11-23T00:00:00Z",
+        "trades": [
+          {
+            "index": 0,
+            "venue": "polymarket",
+            "market_id": "0xterms1",
+            "token_id": "0xterms1-t1",
+            "side": "buy",
+            "role": "taker",
+            "ts": "2026-11-20T23:59:59Z",
+            "decimals": 6,
+            "size_raw": 100000000,
+            "notional_raw": 40000000,
+            "price": "0.4",
+            "price_source": "given",
+            "fee_raw": 0,
+            "fee_category": null,
+            "fee_row_effective_from": null,
+            "cash_raw": -40000000
+          },
+          {
+            "index": 1,
+            "venue": "polymarket",
+            "market_id": "0xterms1",
+            "token_id": "0xterms1-t1",
+            "side": "buy",
+            "role": "taker",
+            "ts": "2026-11-21T00:00:00Z",
+            "decimals": 6,
+            "size_raw": 100000000,
+            "notional_raw": 40000000,
+            "price": "0.4",
+            "price_source": "given",
+            "fee_raw": 240000,
+            "fee_category": "terms:10000:200000",
+            "fee_row_effective_from": "2026-11-21T00:00:00Z",
+            "cash_raw": -40240000
+          },
+          {
+            "index": 2,
+            "venue": "polymarket",
+            "market_id": "0xterms2",
+            "token_id": "0xterms2-t1",
+            "side": "buy",
+            "role": "taker",
+            "ts": "2026-11-03T00:00:00Z",
+            "decimals": 6,
+            "size_raw": 100000000,
+            "notional_raw": 40000000,
+            "price": "0.4",
+            "price_source": "given",
+            "fee_raw": 0,
+            "fee_category": "terms:0:0",
+            "fee_row_effective_from": "2026-10-28T00:00:00Z",
+            "cash_raw": -40000000
+          }
+        ],
+        "positions": [
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms2",
+            "token_id": "0xterms2-t1",
+            "decimals": 6,
+            "shares_raw": 100000000,
+            "bought_raw": 40000000,
+            "sold_raw": 0,
+            "fees_raw": 0,
+            "cash_raw": -40000000,
+            "status": "resolved",
+            "outcome": "1",
+            "payout": "1",
+            "mark_price": null,
+            "value_raw": 100000000,
+            "value_source": "resolution",
+            "pnl_raw": 60000000,
+            "pnl_before_fees_raw": 60000000
+          },
+          {
+            "venue": "polymarket",
+            "market_id": "0xterms1",
+            "token_id": "0xterms1-t1",
+            "decimals": 6,
+            "shares_raw": 200000000,
+            "bought_raw": 80000000,
+            "sold_raw": 0,
+            "fees_raw": 240000,
+            "cash_raw": -80240000,
+            "status": "resolved",
+            "outcome": "1",
+            "payout": "1",
+            "mark_price": null,
+            "value_raw": 200000000,
+            "value_source": "resolution",
+            "pnl_raw": 119760000,
+            "pnl_before_fees_raw": 120000000
+          }
+        ],
+        "totals": {
+          "decimals": 6,
+          "pnl_raw": 179760000,
+          "pnl_before_fees_raw": 180000000,
+          "fees_raw": 240000,
+          "fees_paid_raw": 240000,
+          "realized_pnl_raw": 179760000,
+          "unrealized_pnl_raw": 0,
+          "complete": true
+        },
+        "warnings": [
+          {
+            "code": "fee_row_missing",
+            "trade": 0,
+            "position": null
+          }
+        ]
+      }
+    },
+    {
       "name": "missing_fee_row_refused",
       "about": "A market whose category no row covers, with no * row: refused by default.",
       "inputs": {
