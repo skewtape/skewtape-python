@@ -96,4 +96,8 @@ def test_fee_errors() -> None:
         skewtape.taker_fee_raw(dict(row, rounding="none"), 3, 1, 6)
     with pytest.raises(skewtape.FeeError):
         skewtape.taker_fee_raw(dict(row, taker_params={"rate_micros": 70000, "round_step_micros": 3}), 10, 5, 4)
+    with pytest.raises(skewtape.FeeError, match="min_price needs rate_micros"):
+        skewtape.taker_fee_raw(dict(row, formula="min_price", taker_params={}), 10, 5, 6)
+    with pytest.raises(skewtape.FeeError, match="rate_micros must be >= 0"):
+        skewtape.taker_fee_raw(dict(row, formula="min_price", taker_params={"rate_micros": -1}), 10, 5, 6)
     assert skewtape.maker_fee_raw(row, 10_000_000, 5_000_000, 6) == 0, "no maker rate: no maker fee"

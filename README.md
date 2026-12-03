@@ -88,7 +88,7 @@ for position in result.positions:
 `sk.stream(topics)` reads the live feed (Builder and Pro) and reconnects by itself: it resumes from the last event it gave you, so nothing is missed or given twice, waits longer after each failed connection, and drops a trade it already gave you, by `(venue, tx_hash, log_index)`. It yields the server's messages as dicts: `event`, `snapshot`, `resync`, and the errors that leave the connection running. An error reconnecting cannot fix (a bad key, a plan without the feed or the topic) raises. It needs the `stream` extra: `pip install "skewtape[stream]"`.
 
 ```python
-with sk.stream(["trades"], venues=["kalshi"]) as stream:
+with sk.stream(["trades"], venues=["limitless"]) as stream:
     for msg in stream:
         if msg["op"] == "event" and msg["kind"] == "trade":
             fill = msg["payload"]
@@ -129,12 +129,12 @@ sticks = kalshi.candlesticks("KXKBORFI-26NOV030430SAMKTW-Y", period="1h", since=
 
 ## Notebooks
 
-`notebooks/01_parity_spread.ipynb` measures the cross-venue parity spread on the free sample: for the members of a matched event that resolve alike, how far a Yes on one venue and a No on another stray from the one dollar they pay together, hour by hour, before and after each venue's taker fee. It reads the sample's Parquet files with pandas and makes no network call. The sample is not published yet ([docs.skewtape.com/history](https://docs.skewtape.com/history)); once it is, each sample ships the notebook too: unzip it and run the notebook there, or point `SKEWTAPE_SAMPLE_DIR` at the folder.
+[`notebooks/01_parity_spread.ipynb`](https://github.com/skewtape/skewtape-python/blob/main/notebooks/01_parity_spread.ipynb) measures the cross-venue parity spread on the free sample: for the members of a matched event that resolve alike, how far a Yes on one venue and a No on another stray from the one dollar they pay together, hour by hour, before and after each venue's taker fee. It reads the sample's Parquet files with pandas and makes no network call. The sample is not published yet ([docs.skewtape.com/history](https://docs.skewtape.com/history)); once it is, each sample ships the notebook too: unzip it and run the notebook there, or point `SKEWTAPE_SAMPLE_DIR` at the folder.
 
-Two more read a History snapshot (the History plan's files, or the latest snapshot on Pro; not open yet), with pandas and DuckDB, and make no network call. Run them in the snapshot's folder, or point `SKEWTAPE_HISTORY_DIR` at it:
+Two more read a History snapshot (the History plan's files, or the latest snapshot on Pro), with pandas and DuckDB, and make no network call. Run them in the snapshot's folder, or point `SKEWTAPE_HISTORY_DIR` at it:
 
-- `notebooks/02_longshot_pattern.ipynb`: price and outcome. Every trade in a market with a known result, in ten-cent price bins, with how often its token paid, after Qin and Yang (arXiv 2606.04217, Table 3).
-- `notebooks/03_maker_rebates.ipynb`: the fee table's maker rebates and maker fees, applied to every trade by venue, fee category and month, and the fee a venue reports set against the schedule's.
+- [`notebooks/02_longshot_pattern.ipynb`](https://github.com/skewtape/skewtape-python/blob/main/notebooks/02_longshot_pattern.ipynb): price and outcome. Every trade in a market with a known result, in ten-cent price bins, with how often its token paid, after Qin and Yang (arXiv 2606.04217, Table 3).
+- [`notebooks/03_maker_rebates.ipynb`](https://github.com/skewtape/skewtape-python/blob/main/notebooks/03_maker_rebates.ipynb): the fee table's maker rebates and maker fees, applied to every trade by venue, fee category and month, and the fee a venue reports set against the schedule's.
 
 They describe what happened in the data; they are not forecasts. `pip install pandas pyarrow matplotlib duckdb notebook` runs all three.
 

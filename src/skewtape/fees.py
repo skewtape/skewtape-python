@@ -27,7 +27,7 @@ JOINED_VENUE, JOINED_SEPARATOR = "polymarket", "|"
 when those rows charge alike and the venue's data does not say which is the
 market's."""
 
-FORMULAS = ("quadratic", "complement", "flat_bps", "zero")
+FORMULAS = ("quadratic", "complement", "flat_bps", "min_price", "zero")
 ROUNDINGS = ("none", "up", "down", "nearest")
 
 
@@ -149,6 +149,14 @@ def exact_fee(formula: str, params: Mapping[str, int], size_raw: int, notional_r
         if bps < 0:
             raise FeeError("bps must be >= 0")
         return Fraction(notional_raw * bps, 10_000)
+    if formula == "min_price":
+        # rate x size x min(p, 1 - p): the fee on the cheaper side's price (predict.fun).
+        if "rate_micros" not in params:
+            raise FeeError("min_price needs rate_micros")
+        rate = params["rate_micros"]
+        if rate < 0:
+            raise FeeError("rate_micros must be >= 0")
+        return Fraction(rate * min(notional_raw, size_raw - notional_raw), MICROS_PER_UNIT)
     if formula == "zero":
         return Fraction(0)
     raise FeeError(f"unknown formula {formula!r}")

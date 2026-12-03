@@ -5,6 +5,7 @@ from enum import StrEnum
 class FeeFormula(StrEnum):
     COMPLEMENT = "complement"
     FLAT_BPS = "flat_bps"
+    MIN_PRICE = "min_price"
     QUADRATIC = "quadratic"
     ZERO = "zero"
 

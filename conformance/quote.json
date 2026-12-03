@@ -591,6 +591,85 @@
       }
     },
     {
+      "name": "fee_min_price",
+      "about": "the min_price formula, rate x min(p, 1 - p) per contract: at 0.70 the cheaper side's 0.30",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "min_price",
+              "rounding": "down",
+              "taker_params": {
+                "rate_micros": 20000
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 700000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 7000000,
+        "fee_micros": 60000,
+        "net_micros": 7060000,
+        "avg_price_micros": 700000,
+        "net_avg_price_micros": 706000,
+        "legs": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 7000000,
+            "fee_micros": 60000,
+            "net_micros": 7060000,
+            "avg_price_micros": 700000,
+            "net_avg_price_micros": 706000,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 20000000,
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 7000000,
+            "fee_micros": 60000,
+            "net_micros": 7060000,
+            "avg_price_micros": 700000,
+            "net_avg_price_micros": 706000,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
       "name": "fee_zero",
       "about": "the zero formula",
       "input": {

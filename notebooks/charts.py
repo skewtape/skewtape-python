@@ -991,7 +991,7 @@ def fee_curves(b: Bundle, at: pd.Timestamp) -> FeeCurves:
             free.append((venue, category))
             continue
         rate = dict(fee.taker_params).get("rate_micros")
-        g = groups.setdefault(fees, {"formula": fee.formula, "rate": f"{rate / 1e4:g}%" if fee.formula == "quadratic" and rate
+        g = groups.setdefault(fees, {"formula": fee.formula, "rate": f"{rate / 1e4:g}%" if fee.formula in RATED and rate
                                      else fee.formula, "rows": [], "fees": list(fees)})
         g["rows"].append((venue, category))
     if not groups:
@@ -1005,8 +1005,21 @@ def fee_curves(b: Bundle, at: pd.Timestamp) -> FeeCurves:
     return FeeCurves(at, curves, free, no_row)
 
 
+# The formulas a fee curve is named by its rate ("7%"); min_price's curve is
+# the rate of the cheaper side's price, so its label and column say so.
+RATED = ("quadratic", "min_price")
+CHEAPER_SIDE = " of the cheaper side"
+
+
+def curve_label(c: dict) -> str:
+    """A curve's label on the fee chart: its rate, and for min_price what the
+    rate is taken of."""
+    return c["rate"] + (CHEAPER_SIDE if c["formula"] == "min_price" else "")
+
+
 def fee_column(rate: str, taken: set[str]) -> str:
-    """A curve's column in the fee chart's CSV: fee_7pct, fee_3.5pct."""
+    """A curve's column in the fee chart's CSV: fee_7pct, fee_3.5pct,
+    fee_2pct_min_price."""
     name = "fee_" + rate.replace("%", "pct")
     while name in taken:
         name += "_2"
@@ -1256,7 +1269,7 @@ def draw_fee_by_price(f: FeeCurves, stamp: str) -> plt.Figure:
             y, va = peaks[i] - 0.15 * room, "top"
         else:
             y, va = (peaks[i] + lower) / 2, "center"
-        ax.text(xs[int(np.argmax(ys))], y, f"{c['rate']}: {shorten(c['names'], 70)}", color=colour, fontsize=7.5,
+        ax.text(xs[int(np.argmax(ys))], y, f"{curve_label(c)}: {shorten(c['names'], 70)}", color=colour, fontsize=7.5,
                 ha="center", va=va)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, top)
@@ -1272,7 +1285,8 @@ def fee_note(f: FeeCurves) -> str:
     c = f.curves[0]
     mid, high = (100 * c["fees"][FEE_PRICES.index(p)] for p in (0.5, 0.95))
     text = (f"A quadratic fee is rate x price x (1 - price): at {c['rate']} it takes" if c["formula"] == "quadratic"
-            else f"The {c['rate']} curve takes")
+            else f"A min_price fee is rate x the cheaper of price and 1 - price: at {c['rate']} it takes"
+            if c["formula"] == "min_price" else f"The {c['rate']} curve takes")
     text += f" {mid:.2f} cents at 50 cents and {high:.2f} at 95."
     if f.free:
         text += f" No fee: {fee_names(f.free)}."
@@ -1532,7 +1546,7 @@ def main(argv: list[str] | None = None) -> int:
         columns: set[str] = set()
         table = pd.DataFrame({"price": FEE_PRICES})
         for c in f.curves:
-            c["column"] = fee_column(c["rate"], columns)
+            c["column"] = fee_column(c["rate"] + ("_min_price" if c["formula"] == "min_price" else ""), columns)
             table[c["column"]] = c["fees"]
         held = " and ".join(venue_name(v) for v in f.venues())
         free = f" No fee: {fee_names(f.free)}." if f.free else ""
