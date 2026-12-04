@@ -29,7 +29,10 @@ class Market:
             this request. Those fields are null and block_reason_code says why.
              Example: False.
         first_seen_at (datetime.datetime): Time skewtape first stored this market, UTC: what
-            sort=first_seen_at orders by.
+            sort=first_seen_at orders by. On Limitless, Myriad and
+            Predict.fun, whose markets are read from a chain, it is the time
+            the market was created on chain, which can be before skewtape
+            read it.
              Example: 2026-11-01T09:12:03Z.
         market_id (str): Venue-native market identifier. Example: KXKBORFI-26NOV030430SAMKTW-Y.
         outcomes (list[Outcome]): Selectable outcomes with labels and token ids.

@@ -6,6 +6,7 @@ class FeeFormula(StrEnum):
     COMPLEMENT = "complement"
     FLAT_BPS = "flat_bps"
     MIN_PRICE = "min_price"
+    NOTIONAL_QUADRATIC = "notional_quadratic"
     QUADRATIC = "quadratic"
     ZERO = "zero"
 

@@ -934,7 +934,20 @@ KALSHI_MULTIPLIERS = {"1": "Kalshi full rate", "0.5": "Kalshi half rate"}
 CATEGORY_WORDS = {"sports_v2": "sports (fees v2)", "nfl_ncaaf": "NFL and NCAAF"}
 
 
+# A Polymarket row named by the terms it charges, not by a category of the
+# venue's: "terms:RATE:REBATE" in micros (the Fees page).
+TERMS_CATEGORY = re.compile(r"terms:(\d+):(\d+)")
+
+
 def category_words(category: str) -> str:
+    """A fee category in plain words: the venue's own name, or for a row
+    named by its terms what it charges ("markets at 1% with a 20% rebate")."""
+    terms = TERMS_CATEGORY.fullmatch(category)
+    if terms:
+        rate, share = int(terms.group(1)), int(terms.group(2))
+        if rate == 0 and share == 0:
+            return "markets that state no fee"
+        return f"markets at {rate / 1e4:g}% with a {share / 1e4:g}% rebate"
     return CATEGORY_WORDS.get(category, category.replace("_", " "))
 
 

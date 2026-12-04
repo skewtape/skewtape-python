@@ -134,7 +134,9 @@ def sync_detailed(
     history; to is exclusive and must be after from. With venue alone,
     from and to are at most 7 days apart. Candles count each trade once
     (an order book match's maker legs, a market maker trade's one row)
-    and arrive within an hour. event_id resolves an approved matched event
+    and arrive within an hour of the end of the UTC hour that holds their
+    bucket; a candle whose bucket has not ended is not served. event_id
+    resolves an approved matched event
     the caller can see and reads its active members only; members outside
     the plan's candle venues are left out, and members whose venue the
     data policy blocks for the request contribute no rows. A missing or
@@ -203,7 +205,9 @@ def sync(
     history; to is exclusive and must be after from. With venue alone,
     from and to are at most 7 days apart. Candles count each trade once
     (an order book match's maker legs, a market maker trade's one row)
-    and arrive within an hour. event_id resolves an approved matched event
+    and arrive within an hour of the end of the UTC hour that holds their
+    bucket; a candle whose bucket has not ended is not served. event_id
+    resolves an approved matched event
     the caller can see and reads its active members only; members outside
     the plan's candle venues are left out, and members whose venue the
     data policy blocks for the request contribute no rows. A missing or
@@ -267,7 +271,9 @@ async def asyncio_detailed(
     history; to is exclusive and must be after from. With venue alone,
     from and to are at most 7 days apart. Candles count each trade once
     (an order book match's maker legs, a market maker trade's one row)
-    and arrive within an hour. event_id resolves an approved matched event
+    and arrive within an hour of the end of the UTC hour that holds their
+    bucket; a candle whose bucket has not ended is not served. event_id
+    resolves an approved matched event
     the caller can see and reads its active members only; members outside
     the plan's candle venues are left out, and members whose venue the
     data policy blocks for the request contribute no rows. A missing or
@@ -334,7 +340,9 @@ async def asyncio(
     history; to is exclusive and must be after from. With venue alone,
     from and to are at most 7 days apart. Candles count each trade once
     (an order book match's maker legs, a market maker trade's one row)
-    and arrive within an hour. event_id resolves an approved matched event
+    and arrive within an hour of the end of the UTC hour that holds their
+    bucket; a candle whose bucket has not ended is not served. event_id
+    resolves an approved matched event
     the caller can see and reads its active members only; members outside
     the plan's candle venues are left out, and members whose venue the
     data policy blocks for the request contribute no rows. A missing or
