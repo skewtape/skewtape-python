@@ -48,7 +48,7 @@ def every_call(k: skewtape.Kalshi) -> None:
 
 def test_markets_page_through_the_cursor_and_read_one(kalshi_api: KalshiMock) -> None:
     k = client(kalshi_api)
-    markets = list(k.markets(status="open", limit=3))
+    markets = list(k.markets(status="open", page_size=3))
     want = [m["ticker"] for m in golden("kalshi/markets_page1")["markets"] + golden("kalshi/markets_page2")["markets"]]
     assert [m.ticker for m in markets] == want
     first, second = kalshi_api.requests
@@ -84,7 +84,7 @@ def test_markets_filters_and_the_multivariate_switch(kalshi_api: KalshiMock) -> 
 def test_trades_window_and_pages(kalshi_api: KalshiMock) -> None:
     k = client(kalshi_api)
     since = dt.datetime(2026, 11, 3, 10, 37, 24, tzinfo=UTC)
-    trades = list(k.trades(ticker="KXSAMPLE-26NOV05-A", since=since, until=1793702300, block_trades=False, limit=5))
+    trades = list(k.trades(ticker="KXSAMPLE-26NOV05-A", since=since, until=1793702300, block_trades=False, page_size=5))
     want = [t["trade_id"] for t in golden("kalshi/trades_page1")["trades"] + golden("kalshi/trades_page2")["trades"]]
     assert [t.trade_id for t in trades] == want
     q = kalshi_api.requests[0].url.params

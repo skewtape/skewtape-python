@@ -17,6 +17,7 @@ document generates lives in skewtape._generated and is never edited.
 from . import geoblock
 from .backtest import BacktestError, BacktestResult, BacktestWarning, PositionResult, Totals, Trade, TradeResult, run_backtest
 from .client import DEFAULT_BASE_URL, Client, Page, Paginated, Skewtape
+from .paginated import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 from .stream import Stream
 from .download import ChecksumError, download_file, verify_checksums
 from .fees import FeeError, FeeRow, maker_fee_raw, select_fee_row, taker_fee_raw
@@ -61,6 +62,8 @@ from .version import __version__
 __all__ = [
     "DEFAULT_BASE_URL",
     "DEFAULT_KALSHI_BASE_URL",
+    "DEFAULT_PAGE_SIZE",
+    "MAX_PAGE_SIZE",
     "AuthenticationError",
     "BacktestError",
     "BacktestResult",

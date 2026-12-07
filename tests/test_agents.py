@@ -53,5 +53,7 @@ def test_agents_md_runs_against_the_mock(api: MockAPI, monkeypatch: pytest.Monke
     paths = [r.url.path for r in api.requests]
     for path in ("/v1/matched_events", "/v1/matched_events/st_evt_00412", "/v1/markets", "/v1/fills", "/v1/candles", "/v1/fees"):
         assert path in paths, path
+    markets = [r for r in api.requests if r.url.path == "/v1/markets"]
+    assert [r.url.params["limit"] for r in markets] == ["5"], "the markets example is one call, for five"
     out = capsys.readouterr().out
     assert "quadratic:1 168000000" in out, "the fee example prints the row and its fee"

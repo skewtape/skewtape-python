@@ -40,11 +40,10 @@ for event in sk.events(min_confidence=0.9, resolution_equal=True):
 event = sk.events.get("st_evt_00412")
 ```
 
-2. **Markets** of one venue, with their outcomes, status and `fee_category`. Iterating a list reads every page, one call each against the plan's monthly calls, so read the pages you need: this reads the first.
+2. **Markets** of one venue, with their outcomes, status and `fee_category`. `limit` is the most items a list returns, and up to 1,000 is one call. Without it a list is every item, a page a call, each against the plan's monthly calls, so pass a limit unless you need them all: this reads five markets in one call.
 
 ```python
-page = next(sk.markets(venue="kalshi").pages())
-for market in page:
+for market in sk.markets(venue="kalshi", limit=5):
     print(market.market_id, market.status, market.fee_category)
 ```
 
@@ -73,7 +72,7 @@ if row is not None:
     print(row.category, skewtape.taker_fee_raw(row, 10_000_000_000, 4_000_000_000, 8))
 ```
 
-Every list pages itself: iterate for every item, `.pages()` for the pages, `.first()` for the first item. Nothing is fetched until you iterate.
+Every list pages itself: iterate for the items, `.pages()` for the pages, `.first()` for the first item (one call). Nothing is fetched until you iterate. `limit=` caps the items a list returns; `page_size=` (1 to 1,000, 100 by default) sets how many one call asks for, and changes the number of calls, never the items. Until 0.1.12 `limit` was the page size and a list always ran to its end.
 
 ## More
 

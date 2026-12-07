@@ -444,26 +444,29 @@ class Kalshi:
         event_ticker: str | None = None,
         tickers: Iterable[str] | None = None,
         multivariate: bool | None = False,
-        limit: int = 100,
+        limit: int | None = None,
+        page_size: int | None = None,
     ) -> Paginated[KalshiMarket]:
         """GET /markets: by status (open, closed, settled, unopened), series,
         event or tickers (a list in one request). multivariate False (the
         default) leaves the multivariate collections out, as the Skewtape data
         does (mve_filter=exclude); True lists only them; None lists both.
+        limit is the most markets returned (None: every one) and page_size
+        how many one request asks for, as for every list (skewtape.paginated).
         Settled markets past Kalshi's historical cutoff are not listed here;
         sk.markets has them."""
         joined = ",".join(tickers) if tickers else None
         mve = None if multivariate is None else ("only" if multivariate else "exclude")
 
-        def fetch(cursor: str | None) -> Page[KalshiMarket]:
+        def fetch(cursor: str | None, size: int) -> Page[KalshiMarket]:
             body = self._get(
                 "/markets",
-                {"limit": limit, "cursor": cursor, "status": status, "series_ticker": series_ticker, "event_ticker": event_ticker, "tickers": joined, "mve_filter": mve},
+                {"limit": size, "cursor": cursor, "status": status, "series_ticker": series_ticker, "event_ticker": event_ticker, "tickers": joined, "mve_filter": mve},
             )
             rows = body.get("markets") if isinstance(body, dict) else None
             return Page([KalshiMarket.from_raw(m) for m in rows or [] if isinstance(m, dict)], (body.get("cursor") or None) if isinstance(body, dict) else None)
 
-        return Paginated(fetch)
+        return Paginated(fetch, limit=limit, page_size=page_size)
 
     def market(self, ticker: str) -> KalshiMarket:
         """GET /markets/{ticker}: one market."""
@@ -479,24 +482,27 @@ class Kalshi:
         ticker: str | None = None,
         since: dt.datetime | int | float | None = None,
         until: dt.datetime | int | float | None = None,
-        limit: int = 100,
+        limit: int | None = None,
         block_trades: bool | None = None,
+        page_size: int | None = None,
     ) -> Paginated[KalshiTrade]:
         """GET /markets/trades: public trades of one market or of all, from
         since to until (Unix seconds or datetimes), in Kalshi's order (newest
         first); block_trades True keeps block trades only, False leaves them
-        out, None keeps all. Trades older than Kalshi's historical cutoff are
-        not here; sk.fills has them."""
-        params = {"limit": limit, "ticker": ticker, "min_ts": _unix(since), "max_ts": _unix(until)}
+        out, None keeps all. limit is the most trades returned (None: every
+        one) and page_size how many one request asks for, as for every list
+        (skewtape.paginated). Trades older than Kalshi's historical cutoff
+        are not here; sk.fills has them."""
+        params = {"ticker": ticker, "min_ts": _unix(since), "max_ts": _unix(until)}
         if block_trades is not None:
             params["is_block_trade"] = "true" if block_trades else "false"
 
-        def fetch(cursor: str | None) -> Page[KalshiTrade]:
-            body = self._get("/markets/trades", {**params, "cursor": cursor})
+        def fetch(cursor: str | None, size: int) -> Page[KalshiTrade]:
+            body = self._get("/markets/trades", {**params, "limit": size, "cursor": cursor})
             rows = body.get("trades") if isinstance(body, dict) else None
             return Page([KalshiTrade.from_raw(t) for t in rows or [] if isinstance(t, dict)], (body.get("cursor") or None) if isinstance(body, dict) else None)
 
-        return Paginated(fetch)
+        return Paginated(fetch, limit=limit, page_size=page_size)
 
     def orderbook(self, ticker: str, *, depth: int | None = None) -> KalshiOrderbook:
         """GET /markets/{ticker}/orderbook: the resting bids of one market,

@@ -23,10 +23,9 @@ def test_readme_quickstart_runs_against_the_mock(api: MockAPI, monkeypatch: pyte
     assert blocks, "the README has a python block"
     quickstart = blocks[0]
     monkeypatch.setenv("SKEWTAPE_API_KEY", "st_test_key")
-    # Markets on two pages: the quickstart reads the first only (launch-gaps
-    # review, #6), one call against a Free plan's monthly calls.
-    markets = golden("markets")["data"]
-    api.pages["/v1/markets"] = [{"data": markets, "next_cursor": "page2"}, {"_cursor": "page2", "data": markets, "next_cursor": None}]
+    # Forty markets on the API: the quickstart asks for five, in one call
+    # against a Free plan's monthly calls.
+    api.paged["/v1/markets"] = [dict(m, market_id=f"KXMANY-{i:04d}") for i, m in enumerate(golden("markets")["data"] * 20)]
     real_client = httpx.Client
 
     class MockClient(real_client):  # type: ignore[misc,valid-type]
@@ -40,7 +39,9 @@ def test_readme_quickstart_runs_against_the_mock(api: MockAPI, monkeypatch: pyte
     paths = [r.url.path for r in api.requests]
     for path in ("/v1/venues", "/v1/matched_events", "/v1/matched_events/st_evt_00412", "/v1/markets", "/v1/fills"):
         assert path in paths, f"the quickstart calls {path}"
-    assert len([r for r in api.requests if r.url.path == "/v1/markets"]) == 1, "one page of markets, not every page"
+    markets = [r for r in api.requests if r.url.path == "/v1/markets"]
+    assert [r.url.params["limit"] for r in markets] == ["5"], "one call for the five markets, not every page"
+    assert "KXMANY-0004" in out and "KXMANY-0005" not in out, "five markets printed"
     fills = [r for r in api.requests if r.url.path == "/v1/fills"][0]
     assert fills.url.params["from"].startswith("2026-11-02T00:00:00"), "the fills window is the docs' dated one"
     assert fills.url.params["to"].startswith("2026-11-03T00:00:00")

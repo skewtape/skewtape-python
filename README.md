@@ -22,10 +22,10 @@ for event in sk.events(min_confidence=0.9, resolution_equal=True):
 
 event = sk.events.get("st_evt_00412")
 
-# Markets of one venue. Iterating a list reads every page, one call each
-# against your plan's monthly calls, so this reads the first page only.
-page = next(sk.markets(venue="kalshi").pages())
-for market in page:
+# Five markets of one venue, in one call. limit is the most items a list
+# returns; without it a list is every item, read a page a call, each
+# against your plan's monthly calls.
+for market in sk.markets(venue="kalshi", limit=5):
     print(market.market_id, market.status, market.fee_category)
 
 # Fills of a matched event over a dated window (maker legs by default).
@@ -44,7 +44,7 @@ pairs = list(sk.pairs(min_confidence=0.9))
 
 The quickstart above is run against a mock API by the package's tests, so it stays current.
 
-- Every list (`markets`, `events`, `pairs`, `fills`, `candles`, `resolutions`, `fees`) returns a `Paginated`: iterate for every item across pages, `.pages()` for the pages, `.first()` for the first item. Nothing is fetched until you iterate. `markets(...)` filters on the server: `status=[...]` (any of open, closed, resolved and voided), `category=[...]` (exact labels, at most 20), `venue_event_id=` (with `venue=`), `close_after=` and `close_before=` (close_at at or after the one, before the other), `q=` (a keyword search on the question), and `sort=` (`venue` by default, `close_at`, `updated_at`, `first_seen_at`) with `order=` (`asc` by default, or `desc`). `resolved=True` is `status=["resolved"]` and `resolved=False` the three others, so it is one request per page; pass `resolved` or `status`, not both. `resolutions(...)` takes `resolved_after=`, `resolved_before=`, `sort=` (`venue` or `resolved_at`) and `order=`; `events(...)` and `pairs(...)` take `sort=` (`event_id` or `published_at`) and `order=`.
+- Every list (`markets`, `events`, `pairs`, `fills`, `candles`, `resolutions`, `fees`) returns a `Paginated`: iterate for the items across pages, `.pages()` for the pages, `.first()` for the first item (one call). Nothing is fetched until you iterate. `limit=` is the most items the list returns: `sk.markets(limit=2)` is two markets in one call, and any limit up to 1,000 is one call. Without it the list is every item, a page a call, each against your plan's monthly calls. `page_size=` (1 to 1,000, 100 by default) is how many items one call asks for: it changes the number of calls, never the items. `sk.pairs(limit=...)` caps the matched events it returns, and reads whole pages to find them, since its two-member filter runs in the client. `markets(...)` filters on the server: `status=[...]` (any of open, closed, resolved and voided), `category=[...]` (exact labels, at most 20), `venue_event_id=` (with `venue=`), `close_after=` and `close_before=` (close_at at or after the one, before the other), `q=` (a keyword search on the question), and `sort=` (`venue` by default, `close_at`, `updated_at`, `first_seen_at`) with `order=` (`asc` by default, or `desc`). `resolved=True` is `status=["resolved"]` and `resolved=False` the three others, so it is one request per page; pass `resolved` or `status`, not both. `resolutions(...)` takes `resolved_after=`, `resolved_before=`, `sort=` (`venue` or `resolved_at`) and `order=`; `events(...)` and `pairs(...)` take `sort=` (`event_id` or `published_at`) and `order=`.
 - A `429 rate_limited`, or a `429` with no error body as a proxy sends, is retried with the server's `Retry-After` (three times by default, `max_retries=`). A `429 lookup_rate_limited` (too many invalid keys from your address) raises `AuthenticationError` at once: fix the key. A `429 quota_exceeded` raises `QuotaExceededError` at once, with `resets_at` and `upgrade_url`. Any other error raises a `SkewtapeError` subclass (`AuthenticationError`, `ForbiddenPlanError` with `.plan`, `BlockedError` with `.block_reason_code`, `NotFoundError`, `RateLimitError`, `QuotaExceededError`, `ServerError`), carrying the API's `code`, `message`, `docs_url` and `request_id`.
 - `sk.download.bundles()` lists the History snapshots and monthly deltas your account may download, and `sk.download.bundle(bundle_id, folder)` fetches one whole, resuming a partial download, checking each file's sha256 and the folder's `CHECKSUMS.sha256`; `sk.download.file(bundle_id, path, dest)` fetches one file. They need a key on the Builder or Pro plan (a History purchase downloads from the dashboard), and the file host never sees the key. `sk.download(url, dest, sha256=...)` fetches a link you already hold; `sk.download.verify(folder)` checks a folder.
 - Withheld fields read `None` with `blocked` true and `block_reason_code` on the row: see [Data rights and geoblocking](https://docs.skewtape.com/rights).
@@ -60,6 +60,14 @@ for skip in q.skipped:
     print("left out:", skip.venue, skip.reason, skip.detail)
 for warning in q.warnings:
     print("warning:", warning)
+```
+
+## Upgrade from 0.1.12 or earlier
+
+0.1.13 changes what `limit` means on every list (`sk.markets`, `sk.events`, `sk.pairs`, `sk.fills`, `sk.candles`, `sk.resolutions`, `sk.fees`, and `kalshi.markets` and `kalshi.trades`): it is now the most items the list returns. Until 0.1.12 it was the size of one page and a list always ran to its end, so `list(sk.markets(limit=2))` read every market, two a call. If you passed `limit` to set the page size, pass `page_size` now: `sk.fills(..., limit=1000)` returns 1,000 fills and stops, and `sk.fills(..., page_size=1000)` returns every fill in pages of 1,000.
+
+```bash
+pip install --upgrade "skewtape>=0.1.13"
 ```
 
 ## Upgrade from 0.1.11 or earlier
@@ -132,7 +140,7 @@ for trade in kalshi.trades(ticker="KXKBORFI-26NOV030430SAMKTW-Y", since=since):
 sticks = kalshi.candlesticks("KXKBORFI-26NOV030430SAMKTW-Y", period="1h", since=since)
 ```
 
-- `kalshi.markets(status=, series_ticker=, event_ticker=, tickers=)`, `kalshi.market(ticker)`, `kalshi.trades(ticker=, since=, until=)`, `kalshi.orderbook(ticker, depth=)` and `kalshi.candlesticks(ticker, period=, since=, until=)` (`1m`, `1h` or `1d`; a Kalshi `1d` stick is a New York day). `kalshi.tickers(event)` and `kalshi.markets_for(event)` read a matched event's `kalshi` members, whose `market_id` is the Kalshi ticker.
+- `kalshi.markets(status=, series_ticker=, event_ticker=, tickers=)`, `kalshi.market(ticker)`, `kalshi.trades(ticker=, since=, until=)`, `kalshi.orderbook(ticker, depth=)` and `kalshi.candlesticks(ticker, period=, since=, until=)` (`1m`, `1h` or `1d`; a Kalshi `1d` stick is a New York day). The two lists take `limit=` (the most items) and `page_size=` as the lists above do. `kalshi.tickers(event)` and `kalshi.markets_for(event)` read a matched event's `kalshi` members, whose `market_id` is the Kalshi ticker.
 - Prices and counts are Kalshi's own strings; every row keeps the whole JSON object in `.raw`.
 - Kalshi serves older trades and settled markets from its `/historical` routes, past a cutoff that moves, and this client does not call them: for that history use `sk.fills` and `sk.markets`.
 - Your key goes in the arguments, from wherever you keep it; the client reads no environment variable. With one, every request is signed as Kalshi's docs describe (Ed25519 or RSA; `pip install 'skewtape[kalshi]'` brings the signing) and counts against your account's rate-limit tier. Without one the calls are public requests. Kalshi's terms and rate limits apply to them, not your skewtape plan.
@@ -140,7 +148,7 @@ sticks = kalshi.candlesticks("KXKBORFI-26NOV030430SAMKTW-Y", period="1h", since=
 
 ## Notebooks
 
-[`notebooks/01_parity_spread.ipynb`](https://github.com/skewtape/skewtape-python/blob/main/notebooks/01_parity_spread.ipynb) measures the cross-venue parity spread on the free sample: for the members of a matched event that resolve alike, how far a Yes on one venue and a No on another stray from the one dollar they pay together, hour by hour, before and after each venue's taker fee. It reads the sample's Parquet files with pandas and makes no network call. The sample is not published yet ([docs.skewtape.com/history](https://docs.skewtape.com/history)); once it is, each sample ships the notebook too: unzip it and run the notebook there, or point `SKEWTAPE_SAMPLE_DIR` at the folder.
+[`notebooks/01_parity_spread.ipynb`](https://github.com/skewtape/skewtape-python/blob/main/notebooks/01_parity_spread.ipynb) measures the cross-venue parity spread on the free sample: for the members of a matched event that resolve alike, how far a Yes on one venue and a No on another stray from the one dollar they pay together, hour by hour, before and after each venue's taker fee. It reads the sample's Parquet files with pandas and makes no network call. Download the sample from [api.skewtape.com/sample/latest](https://api.skewtape.com/sample/latest) ([docs.skewtape.com/history](https://docs.skewtape.com/history)); each sample ships the notebook too: unzip it and run the notebook there, or point `SKEWTAPE_SAMPLE_DIR` at the folder.
 
 Two more read a History snapshot (the History plan's files, or the latest snapshot on Pro), with pandas and DuckDB, and make no network call. Run them in the snapshot's folder, or point `SKEWTAPE_HISTORY_DIR` at it:
 

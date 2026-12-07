@@ -54,6 +54,10 @@ class MockAPI:
         self.errors: dict[str, tuple[int, dict]] = {}
         self.files: dict[str, bytes] = {}
         self.rows: dict[str, list[dict]] = {}
+        # paged[path] are rows served as the API pages them: limit rows from
+        # the cursor (100 without one), next_cursor the place of the next row,
+        # None on the last page; a limit outside 1 to 1,000 is refused (400).
+        self.paged: dict[str, list[dict]] = {}
         # bundles is GET /v1/bundles' list; a link asked for a file of one
         # (POST /v1/downloads/{bundle}/url) points at files[/{bundle}/{path}].
         self.bundles: list[dict] = []
@@ -81,6 +85,14 @@ class MockAPI:
             file_path = json.loads(request.content)["path"]
             self.links.append((bundle, file_path))
             return httpx.Response(200, json={"url": f"https://files.example/{bundle}/{file_path}", "expires_at": "2026-11-15T13:00:00Z"})
+        if path in self.paged:
+            rows = self.paged[path]
+            size = int(request.url.params.get("limit") or 100)
+            if not 1 <= size <= 1000:
+                return httpx.Response(400, json={"error": {"code": "invalid_request", "message": "limit must be between 1 and 1000.", "docs_url": "https://docs.skewtape.com/errors#invalid_request", "request_id": "req_400"}})
+            start = int(request.url.params.get("cursor") or 0)
+            end = start + size
+            return httpx.Response(200, json={"data": rows[start:end], "next_cursor": str(end) if end < len(rows) else None})
         if path in self.rows:
             return httpx.Response(200, json={"data": self._filtered(request, self.rows[path]), "next_cursor": None})
         if path in self.pages:

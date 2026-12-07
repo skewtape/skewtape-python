@@ -2,8 +2,11 @@
 sk.candles, sk.resolutions, sk.fees, sk.venues, sk.download and sk.quote
 (skewtape.quote), over the generated client in skewtape._generated; sk.kalshi()
 is the optional live Kalshi client (skewtape.kalshi), apart from the API. Lists
-come back as Paginated: iterate for every item across pages, .pages() for the
-pages themselves, .first() for the first item. A 429 rate_limited is retried with the server's
+come back as Paginated: iterate for the items across pages, .pages() for the
+pages themselves, .first() for the first item. limit is the most items a list
+returns (sk.markets(limit=2) is two markets, in one request), and with none
+it is every item; page_size is how many one request asks for
+(skewtape.paginated). A 429 rate_limited is retried with the server's
 Retry-After; every other error, a quota_exceeded 429 included, is a
 SkewtapeError with the envelope's fields, raised at once. sk.route builds an
 unsigned order with the developer's own code (skewtape.route) and sk.geoblock
@@ -138,7 +141,8 @@ class Markets(_Accessor):
         sort: str | None = None,
         order: str | None = None,
         resolved: bool | None = None,
-        limit: int = 100,
+        limit: int | None = None,
+        page_size: int | None = None,
     ) -> Paginated[Market]:
         if resolved is not None:
             if status is not None:
@@ -147,7 +151,7 @@ class Markets(_Accessor):
         st = UNSET if status is None else [_enum(ListMarketsStatusItem, s) for s in status]
         sort_, order_ = _enum(ListMarketsSort, sort), _enum(ListMarketsOrder, order)
 
-        def fetch(cursor: str | None) -> Page[Market]:
+        def fetch(cursor: str | None, size: int) -> Page[Market]:
             parsed = self._sk._call(
                 list_markets,
                 venue=_opt(venue),
@@ -161,12 +165,12 @@ class Markets(_Accessor):
                 q=_opt(q),
                 sort=sort_,
                 order=order_,
-                limit=limit,
+                limit=size,
                 cursor=_opt(cursor),
             )
             return Page(parsed.data, parsed.next_cursor)
 
-        return Paginated(fetch)
+        return Paginated(fetch, limit=limit, page_size=page_size)
 
     def get(self, venue: str, market_id: str) -> Market:
         return self._sk._call(get_market, venue, market_id)
@@ -210,12 +214,13 @@ class Events(_Accessor):
         matched_after_resolution: bool | None = None,
         sort: str | None = None,
         order: str | None = None,
-        limit: int = 100,
+        limit: int | None = None,
+        page_size: int | None = None,
     ) -> Paginated[MatchedEvent]:
         st = UNSET if status is None else ListMatchedEventsStatus(status)
         sort_, order_ = _enum(ListMatchedEventsSort, sort), _enum(ListMatchedEventsOrder, order)
 
-        def fetch(cursor: str | None) -> Page[MatchedEvent]:
+        def fetch(cursor: str | None, size: int) -> Page[MatchedEvent]:
             parsed = self._sk._call(
                 list_matched_events,
                 min_confidence=_opt(min_confidence),
@@ -235,12 +240,12 @@ class Events(_Accessor):
                 matched_after_resolution=_opt(matched_after_resolution),
                 sort=sort_,
                 order=order_,
-                limit=limit,
+                limit=size,
                 cursor=_opt(cursor),
             )
             return Page(parsed.data, parsed.next_cursor)
 
-        return Paginated(fetch)
+        return Paginated(fetch, limit=limit, page_size=page_size)
 
     def get(self, event_id: str) -> MatchedEvent:
         return self._sk._call(get_matched_event, event_id)
@@ -253,11 +258,13 @@ def active_members(event: MatchedEvent) -> int:
 class Pairs(_Accessor):
     """sk.pairs(...) is sk.events(...) kept to the pairs: a pair is a matched
     event with exactly two active members. sk.pairs.get(event_id) reads one
-    and refuses, as a 404 would, an event that is not a pair."""
+    and refuses, as a 404 would, an event that is not a pair. limit counts
+    the events returned; the filter runs here, so each request asks for a
+    whole page of events (page_size, 100 by default) whatever the limit."""
 
     def __call__(self, **kwargs: Any) -> Paginated[MatchedEvent]:
         events = self._sk.events(**kwargs)
-        return Paginated(events._fetch, lambda e: active_members(e) == 2)
+        return Paginated(events._fetch, lambda e: active_members(e) == 2, limit=events.limit, page_size=events.page_size)
 
     def get(self, event_id: str) -> MatchedEvent:
         event = self._sk.events.get(event_id)
@@ -280,12 +287,13 @@ class Fills(_Accessor):
         market_id: str | None = None,
         event_id: str | None = None,
         leg: str = "maker",
-        limit: int = 100,
+        limit: int | None = None,
+        page_size: int | None = None,
     ) -> Paginated[Fill]:
         since_, to = _utc(since), _utc(until) or _utc_now()
         leg_ = ListFillsLeg(leg)
 
-        def fetch(cursor: str | None) -> Page[Fill]:
+        def fetch(cursor: str | None, size: int) -> Page[Fill]:
             parsed = self._sk._call(
                 list_fills,
                 venue=_opt(venue),
@@ -294,12 +302,12 @@ class Fills(_Accessor):
                 from_=since_,
                 to=to,
                 leg=leg_,
-                limit=limit,
+                limit=size,
                 cursor=_opt(cursor),
             )
             return Page(parsed.data, parsed.next_cursor)
 
-        return Paginated(fetch)
+        return Paginated(fetch, limit=limit, page_size=page_size)
 
 
 class Candles(_Accessor):
@@ -315,12 +323,13 @@ class Candles(_Accessor):
         venue: str | None = None,
         market_id: str | None = None,
         event_id: str | None = None,
-        limit: int = 100,
+        limit: int | None = None,
+        page_size: int | None = None,
     ) -> Paginated[Candle]:
         since_, to = _utc(since), _utc(until) or _utc_now()
         res_ = ListCandlesRes(res)
 
-        def fetch(cursor: str | None) -> Page[Candle]:
+        def fetch(cursor: str | None, size: int) -> Page[Candle]:
             parsed = self._sk._call(
                 list_candles,
                 venue=_opt(venue),
@@ -329,12 +338,12 @@ class Candles(_Accessor):
                 from_=since_,
                 to=to,
                 res=res_,
-                limit=limit,
+                limit=size,
                 cursor=_opt(cursor),
             )
             return Page(parsed.data, parsed.next_cursor)
 
-        return Paginated(fetch)
+        return Paginated(fetch, limit=limit, page_size=page_size)
 
 
 class Resolutions(_Accessor):
@@ -354,11 +363,12 @@ class Resolutions(_Accessor):
         resolved_before: dt.datetime | None = None,
         sort: str | None = None,
         order: str | None = None,
-        limit: int = 100,
+        limit: int | None = None,
+        page_size: int | None = None,
     ) -> Paginated[Resolution]:
         sort_, order_ = _enum(ListResolutionsSort, sort), _enum(ListResolutionsOrder, order)
 
-        def fetch(cursor: str | None) -> Page[Resolution]:
+        def fetch(cursor: str | None, size: int) -> Page[Resolution]:
             parsed = self._sk._call(
                 list_resolutions,
                 venue=_opt(venue),
@@ -368,23 +378,23 @@ class Resolutions(_Accessor):
                 resolved_before=_opt(_utc(resolved_before)),
                 sort=sort_,
                 order=order_,
-                limit=limit,
+                limit=size,
                 cursor=_opt(cursor),
             )
             return Page(parsed.data, parsed.next_cursor)
 
-        return Paginated(fetch)
+        return Paginated(fetch, limit=limit, page_size=page_size)
 
 
 class Fees(_Accessor):
     """sk.fees(venue=...) lists the fee schedule rows."""
 
-    def __call__(self, *, venue: str | None = None, limit: int = 100) -> Paginated[Fee]:
-        def fetch(cursor: str | None) -> Page[Fee]:
-            parsed = self._sk._call(list_fees, venue=_opt(venue), limit=limit, cursor=_opt(cursor))
+    def __call__(self, *, venue: str | None = None, limit: int | None = None, page_size: int | None = None) -> Paginated[Fee]:
+        def fetch(cursor: str | None, size: int) -> Page[Fee]:
+            parsed = self._sk._call(list_fees, venue=_opt(venue), limit=size, cursor=_opt(cursor))
             return Page(parsed.data, parsed.next_cursor)
 
-        return Paginated(fetch)
+        return Paginated(fetch, limit=limit, page_size=page_size)
 
 
 class Venues(_Accessor):
@@ -543,7 +553,7 @@ class Backtests(_Accessor):
             resolutions = []
             for venue, ids in by_venue.items():
                 for start in range(0, len(ids), 100):
-                    resolutions.extend(self._sk.resolutions(venue=venue, market_id=ids[start : start + 100], limit=1000))
+                    resolutions.extend(self._sk.resolutions(venue=venue, market_id=ids[start : start + 100], page_size=1000))
         else:
             # Read once: a generator would be empty after the first market,
             # and a Paginated would fetch again for each.
