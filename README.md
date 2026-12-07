@@ -48,6 +48,7 @@ The quickstart above is run against a mock API by the package's tests, so it sta
 - A `429 rate_limited`, or a `429` with no error body as a proxy sends, is retried with the server's `Retry-After` (three times by default, `max_retries=`). A `429 lookup_rate_limited` (too many invalid keys from your address) raises `AuthenticationError` at once: fix the key. A `429 quota_exceeded` raises `QuotaExceededError` at once, with `resets_at` and `upgrade_url`. Any other error raises a `SkewtapeError` subclass (`AuthenticationError`, `ForbiddenPlanError` with `.plan`, `BlockedError` with `.block_reason_code`, `NotFoundError`, `RateLimitError`, `QuotaExceededError`, `ServerError`), carrying the API's `code`, `message`, `docs_url` and `request_id`.
 - `sk.download.bundles()` lists the History snapshots and monthly deltas your account may download, and `sk.download.bundle(bundle_id, folder)` fetches one whole, resuming a partial download, checking each file's sha256 and the folder's `CHECKSUMS.sha256`; `sk.download.file(bundle_id, path, dest)` fetches one file. They need a key on the Builder or Pro plan (a History purchase downloads from the dashboard), and the file host never sees the key. `sk.download(url, dest, sha256=...)` fetches a link you already hold; `sk.download.verify(folder)` checks a folder.
 - Withheld fields read `None` with `blocked` true and `block_reason_code` on the row: see [Data rights and geoblocking](https://docs.skewtape.com/rights).
+- The API adds values to its enums over time: a fill's `side` gained `unknown`, for a venue that publishes no side. A value this version does not name never fails a response. It is kept as it was sent: it equals its string (`fill.side == "a_new_value"`), is none of the enum's members, and writes back unchanged. Handle the members you know and leave the rest to a default branch. A filter you pass (`status=`, `sort=`, `order=`) is still held to the values this version names.
 - `sk.quote(event_id, outcome=..., side=..., size=...)` is the best venue, or split across venues, for a size of one outcome of a matched event once each venue's taker fee is counted ([Quotes](https://docs.skewtape.com/quote)). It places nothing. One metered call reads the quote context; the books are read from each venue, from your machine, by a client that never carries your key. Amounts are integers in millionths (`net_micros`, `net_avg_price_micros`, ...). A venue that cannot be reached is left out and named in `skipped`, and none reachable raises `VenueUnreachableError`; members that do not resolve alike raise `RuleMismatchError` unless `allow_rule_mismatch=True`; a venue whose fee is unknown (no fee row, or one the data policy withholds) is never compared with one whose fee is known: when a venue whose fee is known can fill some of the size, it is left out of the plan, quoted alone in `venues` before fees, and `warnings` says so (otherwise they are compared before fees, and `warnings` says the fee is not counted). Kalshi's book is Kalshi's public orderbook, read with no key (a member of a venue with no reader, such as the retired `kalshi_dflow`, is left out); any venue's reader can be replaced in `book_readers`.
 
 ```python
@@ -60,6 +61,16 @@ for skip in q.skipped:
 for warning in q.warnings:
     print("warning:", warning)
 ```
+
+## Upgrade from 0.1.11 or earlier
+
+From a date the [changelog](https://docs.skewtape.com/changelog) gives, skewtape serves Polymarket US fills, whose `side` is `unknown`: the venue publishes no side. Version 0.1.11 and earlier of this package do not know that value and fail the whole response. A fills page that holds one raises `SkewtapeError` ("a response this client version cannot read"), and `sk.fills(...)` stops there. A fee formula they do not name breaks them the same way once its rows are served: `cent_bucket_bps`, Myriad's order book, fails `sk.fees(...)` and `sk.quote(...)`. Upgrade before that date:
+
+```bash
+pip install --upgrade "skewtape>=0.1.12"
+```
+
+From 0.1.12 on, a value the API adds to any enum is kept as it was sent, so a later one never fails a response.
 
 ## Backtest: fee-aware P&L on the record
 

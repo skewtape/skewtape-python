@@ -3,6 +3,7 @@ from enum import StrEnum
 
 
 class FeeFormula(StrEnum):
+    CENT_BUCKET_BPS = "cent_bucket_bps"
     COMPLEMENT = "complement"
     FLAT_BPS = "flat_bps"
     MIN_PRICE = "min_price"
@@ -12,3 +13,15 @@ class FeeFormula(StrEnum):
 
     def __str__(self) -> str:
         return str(self.value)
+
+    @classmethod
+    def _missing_(cls, value: object) -> "FeeFormula | None":
+        # A value this version does not name, one a later version of the API
+        # added: it is kept as it was sent, so the response still decodes. It
+        # equals its string and is none of the members above.
+        if not isinstance(value, str):
+            return None
+        member = str.__new__(cls, value)
+        member._name_ = value
+        member._value_ = value
+        return member

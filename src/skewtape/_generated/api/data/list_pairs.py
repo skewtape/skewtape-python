@@ -21,6 +21,17 @@ def _get_kwargs(
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
     sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -45,6 +56,28 @@ def _get_kwargs(
         json_sort = sort.value
 
     params["sort"] = json_sort
+
+    params["same_subject"] = same_subject
+
+    params["same_measure"] = same_measure
+
+    params["same_comparator"] = same_comparator
+
+    params["same_threshold"] = same_threshold
+
+    params["same_day"] = same_day
+
+    params["same_time"] = same_time
+
+    params["same_source"] = same_source
+
+    params["same_outcomes"] = same_outcomes
+
+    params["same_void_rules"] = same_void_rules
+
+    params["same_other_terms"] = same_other_terms
+
+    params["matched_after_resolution"] = matched_after_resolution
 
     json_order: str | Unset = UNSET
     if not isinstance(order, Unset):
@@ -125,6 +158,17 @@ def sync_detailed(
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
     sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -140,6 +184,17 @@ def sync_detailed(
         venue (str | Unset):
         status (ListPairsStatus | Unset):
         sort (ListPairsSort | Unset):  Default: ListPairsSort.EVENT_ID.
+        same_subject (bool | Unset):
+        same_measure (bool | Unset):
+        same_comparator (bool | Unset):
+        same_threshold (bool | Unset):
+        same_day (bool | Unset):
+        same_time (bool | Unset):
+        same_source (bool | Unset):
+        same_outcomes (bool | Unset):
+        same_void_rules (bool | Unset):
+        same_other_terms (bool | Unset):
+        matched_after_resolution (bool | Unset):
         order (ListPairsOrder | Unset):  Default: ListPairsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -158,6 +213,17 @@ def sync_detailed(
         venue=venue,
         status=status,
         sort=sort,
+        same_subject=same_subject,
+        same_measure=same_measure,
+        same_comparator=same_comparator,
+        same_threshold=same_threshold,
+        same_day=same_day,
+        same_time=same_time,
+        same_source=same_source,
+        same_outcomes=same_outcomes,
+        same_void_rules=same_void_rules,
+        same_other_terms=same_other_terms,
+        matched_after_resolution=matched_after_resolution,
         order=order,
         limit=limit,
         cursor=cursor,
@@ -178,6 +244,17 @@ def sync(
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
     sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -193,6 +270,17 @@ def sync(
         venue (str | Unset):
         status (ListPairsStatus | Unset):
         sort (ListPairsSort | Unset):  Default: ListPairsSort.EVENT_ID.
+        same_subject (bool | Unset):
+        same_measure (bool | Unset):
+        same_comparator (bool | Unset):
+        same_threshold (bool | Unset):
+        same_day (bool | Unset):
+        same_time (bool | Unset):
+        same_source (bool | Unset):
+        same_outcomes (bool | Unset):
+        same_void_rules (bool | Unset):
+        same_other_terms (bool | Unset):
+        matched_after_resolution (bool | Unset):
         order (ListPairsOrder | Unset):  Default: ListPairsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -212,6 +300,17 @@ def sync(
         venue=venue,
         status=status,
         sort=sort,
+        same_subject=same_subject,
+        same_measure=same_measure,
+        same_comparator=same_comparator,
+        same_threshold=same_threshold,
+        same_day=same_day,
+        same_time=same_time,
+        same_source=same_source,
+        same_outcomes=same_outcomes,
+        same_void_rules=same_void_rules,
+        same_other_terms=same_other_terms,
+        matched_after_resolution=matched_after_resolution,
         order=order,
         limit=limit,
         cursor=cursor,
@@ -226,6 +325,17 @@ async def asyncio_detailed(
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
     sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -241,6 +351,17 @@ async def asyncio_detailed(
         venue (str | Unset):
         status (ListPairsStatus | Unset):
         sort (ListPairsSort | Unset):  Default: ListPairsSort.EVENT_ID.
+        same_subject (bool | Unset):
+        same_measure (bool | Unset):
+        same_comparator (bool | Unset):
+        same_threshold (bool | Unset):
+        same_day (bool | Unset):
+        same_time (bool | Unset):
+        same_source (bool | Unset):
+        same_outcomes (bool | Unset):
+        same_void_rules (bool | Unset):
+        same_other_terms (bool | Unset):
+        matched_after_resolution (bool | Unset):
         order (ListPairsOrder | Unset):  Default: ListPairsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -259,6 +380,17 @@ async def asyncio_detailed(
         venue=venue,
         status=status,
         sort=sort,
+        same_subject=same_subject,
+        same_measure=same_measure,
+        same_comparator=same_comparator,
+        same_threshold=same_threshold,
+        same_day=same_day,
+        same_time=same_time,
+        same_source=same_source,
+        same_outcomes=same_outcomes,
+        same_void_rules=same_void_rules,
+        same_other_terms=same_other_terms,
+        matched_after_resolution=matched_after_resolution,
         order=order,
         limit=limit,
         cursor=cursor,
@@ -277,6 +409,17 @@ async def asyncio(
     venue: str | Unset = UNSET,
     status: ListPairsStatus | Unset = UNSET,
     sort: ListPairsSort | Unset = ListPairsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListPairsOrder | Unset = ListPairsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -292,6 +435,17 @@ async def asyncio(
         venue (str | Unset):
         status (ListPairsStatus | Unset):
         sort (ListPairsSort | Unset):  Default: ListPairsSort.EVENT_ID.
+        same_subject (bool | Unset):
+        same_measure (bool | Unset):
+        same_comparator (bool | Unset):
+        same_threshold (bool | Unset):
+        same_day (bool | Unset):
+        same_time (bool | Unset):
+        same_source (bool | Unset):
+        same_outcomes (bool | Unset):
+        same_void_rules (bool | Unset):
+        same_other_terms (bool | Unset):
+        matched_after_resolution (bool | Unset):
         order (ListPairsOrder | Unset):  Default: ListPairsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -312,6 +466,17 @@ async def asyncio(
             venue=venue,
             status=status,
             sort=sort,
+            same_subject=same_subject,
+            same_measure=same_measure,
+            same_comparator=same_comparator,
+            same_threshold=same_threshold,
+            same_day=same_day,
+            same_time=same_time,
+            same_source=same_source,
+            same_outcomes=same_outcomes,
+            same_void_rules=same_void_rules,
+            same_other_terms=same_other_terms,
+            matched_after_resolution=matched_after_resolution,
             order=order,
             limit=limit,
             cursor=cursor,

@@ -7,3 +7,15 @@ class AvailabilityRuleCountriesType0(StrEnum):
 
     def __str__(self) -> str:
         return str(self.value)
+
+    @classmethod
+    def _missing_(cls, value: object) -> "AvailabilityRuleCountriesType0 | None":
+        # A value this version does not name, one a later version of the API
+        # added: it is kept as it was sent, so the response still decodes. It
+        # equals its string and is none of the members above.
+        if not isinstance(value, str):
+            return None
+        member = str.__new__(cls, value)
+        member._name_ = value
+        member._value_ = value
+        return member

@@ -45,11 +45,12 @@ def test_events_paginate_and_get(sk: skewtape.Skewtape, api: MockAPI) -> None:
         {"_cursor": None, "data": [event], "next_cursor": "c2"},
         {"_cursor": "c2", "data": [second], "next_cursor": None},
     ]
-    events = sk.events(min_confidence=0.9, resolution_equal=True)
+    events = sk.events(min_confidence=0.9, resolution_equal=True, matched_after_resolution=False)
     assert [e.event_id for e in events] == [event["event_id"], "st_evt_00002"]
     first_req, second_req = [r for r in api.requests if r.url.path == "/v1/matched_events"]
     assert first_req.url.params["min_confidence"] == "0.9"
     assert first_req.url.params["resolution_equal"] == "true"
+    assert first_req.url.params["matched_after_resolution"] == "false"
     assert "cursor" not in first_req.url.params
     assert second_req.url.params["cursor"] == "c2"
     pages = list(sk.events(min_confidence=0.9).pages())
@@ -190,8 +191,10 @@ def test_naive_datetimes_are_read_as_utc(sk: skewtape.Skewtape, api: MockAPI) ->
 
 
 def test_a_response_this_version_cannot_read_is_a_skewtape_error(sk: skewtape.Skewtape, api: MockAPI) -> None:
+    # A field this version needs is gone. (An enum value it does not name is
+    # read: test_unknown_enum.py.)
     event = golden("matched_event")
-    event["members"][0]["status"] = "a_status_this_version_does_not_know"
+    del event["members"][0]["venue"]
     api.pages["/v1/matched_events/st_evt_00412"] = [{"_cursor": None, **event}]
     with pytest.raises(skewtape.SkewtapeError, match="cannot read") as info:
         sk.events.get("st_evt_00412")

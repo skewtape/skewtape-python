@@ -35,9 +35,14 @@ class Resolution:
             market's close time and its last update at the venue. Example: 2026-11-03T10:06:17.298554Z.
         source_ref (None | str | Unset): Transaction hash or API reference for this event. Example:
             KXKBORFI-26NOV030430SAMKTW-Y.
-        source_text (None | str | Unset): Source text that explains the resolution step. Example: If either team scores
-            a run in the first inning of the Samsung Lions vs KT Wiz professional Korea KBO baseball game originally
-            scheduled for Nov 3, 2026 at 4:30 AM EST, then the market resolves to Yes.
+        source_text (None | str | Unset): Text the venue gives on this step: Kalshi's market rules; on
+            Limitless, Myriad, Opinion, Polymarket and predict.fun, whose steps
+            carry no text of their own, the market's rules as skewtape stored
+            them; on Polymarket US the settlement price it read; on Hyperliquid
+            its settlement details. Null where there is none, and where the
+            data policy withholds the venue's rules_text for your request.
+             Example: If either team scores a run in the first inning of the Samsung Lions vs KT Wiz professional Korea KBO
+            baseball game originally scheduled for Nov 3, 2026 at 4:30 AM EST, then the market resolves to Yes.
 
             Kalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the
             Governing League. All trademarks, logos, and brand names are the property of their respective owners..

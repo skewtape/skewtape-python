@@ -829,6 +829,164 @@
       }
     },
     {
+      "name": "fee_cent_bucket_bps",
+      "about": "the cent_bucket_bps formula at a 180 bps peak: at 0.70, 108 bps of the notional",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "cent_bucket_bps",
+              "rounding": "down",
+              "taker_params": {
+                "peak_bps": 180
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 700000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 7000000,
+        "fee_micros": 75600,
+        "net_micros": 7075600,
+        "avg_price_micros": 700000,
+        "net_avg_price_micros": 707560,
+        "legs": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 7000000,
+            "fee_micros": 75600,
+            "net_micros": 7075600,
+            "avg_price_micros": 700000,
+            "net_avg_price_micros": 707560,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 20000000,
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 7000000,
+            "fee_micros": 75600,
+            "net_micros": 7075600,
+            "avg_price_micros": 700000,
+            "net_avg_price_micros": 707560,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "fee_cent_bucket_bps_whole_bps",
+      "about": "the cent_bucket_bps formula at a 180 bps peak: at 0.97, 10 bps of the notional, the 10.8 cut down to whole basis points",
+      "input": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "resolution_equal": true,
+        "rule_note": "Both resolve Yes on the same official result.",
+        "allow_rule_mismatch": false,
+        "members": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "fee_status": "ok",
+            "fee": {
+              "formula": "cent_bucket_bps",
+              "rounding": "down",
+              "taker_params": {
+                "peak_bps": 180
+              }
+            },
+            "fee_per": "order",
+            "book": {
+              "levels": [
+                {
+                  "price_micros": 970000,
+                  "size_micro": 20000000
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "want": {
+        "event_id": "st_evt_00001",
+        "side": "buy",
+        "size_micro": 10000000,
+        "plan": "venue",
+        "filled_micro": 10000000,
+        "notional_micros": 9700000,
+        "fee_micros": 9700,
+        "net_micros": 9709700,
+        "avg_price_micros": 970000,
+        "net_avg_price_micros": 970970,
+        "legs": [
+          {
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 9700000,
+            "fee_micros": 9700,
+            "net_micros": 9709700,
+            "avg_price_micros": 970000,
+            "net_avg_price_micros": 970970,
+            "fee_status": "ok"
+          }
+        ],
+        "venues": [
+          {
+            "depth_micro": 20000000,
+            "venue": "limitless",
+            "market_id": "0xll",
+            "token_id": "ll-yes",
+            "size_micro": 10000000,
+            "notional_micros": 9700000,
+            "fee_micros": 9700,
+            "net_micros": 9709700,
+            "avg_price_micros": 970000,
+            "net_avg_price_micros": 970970,
+            "fee_status": "ok"
+          }
+        ],
+        "skipped": [],
+        "warnings": []
+      }
+    },
+    {
       "name": "fee_zero",
       "about": "the zero formula",
       "input": {

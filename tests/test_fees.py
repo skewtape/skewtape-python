@@ -104,4 +104,8 @@ def test_fee_errors() -> None:
         skewtape.taker_fee_raw(dict(row, formula="notional_quadratic", taker_params={}), 10, 5, 6)
     with pytest.raises(skewtape.FeeError, match="rate_micros must be >= 0"):
         skewtape.taker_fee_raw(dict(row, formula="notional_quadratic", taker_params={"rate_micros": -1}), 10, 5, 6)
+    with pytest.raises(skewtape.FeeError, match="cent_bucket_bps needs peak_bps"):
+        skewtape.taker_fee_raw(dict(row, formula="cent_bucket_bps", taker_params={}), 10, 5, 6)
+    with pytest.raises(skewtape.FeeError, match="peak_bps must be >= 0"):
+        skewtape.taker_fee_raw(dict(row, formula="cent_bucket_bps", taker_params={"peak_bps": -1}), 10, 5, 6)
     assert skewtape.maker_fee_raw(row, 10_000_000, 5_000_000, 6) == 0, "no maker rate: no maker fee"

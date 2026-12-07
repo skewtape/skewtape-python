@@ -42,7 +42,8 @@ class Fill:
             data policy rule can withhold it later, with blocked true.
              Example: 0.58.
         schema_version (str): Data schema version for this row. Example: 1.2.0.
-        side (FillSide): Buy or sell from the taker view. Example: buy.
+        side (FillSide): Buy or sell from the taker view; unknown when the venue publishes no side for its trades. More
+            values may be added: a client keeps one it does not know as it is. Example: buy.
         size_raw (int): Exact size in venue raw units. Example: 25000000.
         taker (str): Taker address when published. Example: 0x7a2c9e4b1d6f3a8c5e0b2d7f9a4c6e1b3d8f5a20.
         token_id (str): Token or outcome identifier for this fill. Example:

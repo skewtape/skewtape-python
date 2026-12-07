@@ -12,6 +12,7 @@ from ..models.matched_event_status import MatchedEventStatus
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.matched_event_link import MatchedEventLink
     from ..models.matched_event_member import MatchedEventMember
 
 
@@ -24,6 +25,22 @@ class MatchedEvent:
     Attributes:
         confidence (float): Overall confidence, the minimum pairwise_confidence of active members. Example: 0.96.
         event_id (str): Stable matched event identifier. Example: st_evt_00412.
+        links (list[MatchedEventLink]): The links between this event's active members, one per two
+            members, ordered by a then b (venue, then market id, in byte
+            order): one link for two
+            members, three for three. Two members the matcher has not
+            compared yet have a link whose every flag is null. Empty when
+            no link is on record for the event: a retired event. Added in
+            schema 1.15.0.
+        matched_after_resolution (bool): True when this matched event was first published after every
+            member market already had its final word (resolved or voided):
+            the match was made once the outcomes were known, by historical
+            matching or by a late review. False for an event published while
+            a member was still open. Set once, at first publication, and
+            never moved. A backtest that must not use a match nobody had
+            while the markets traded keeps the events where it is false.
+            Added in schema 1.17.0.
+             Example: False.
         members (list[MatchedEventMember]): Member markets, at least two.
         method_version (str): Version of the matching method used for this matched event. Example: judge_v1/policy_1.
         question_canonical (str): Canonical question this matched event stands for, in the words of a member whose text
@@ -31,7 +48,11 @@ class MatchedEvent:
             venue:market_id, for example polymarket:0xabc. Example: Samsung Lions vs KT Wiz: First Inning Run?.
         resolution_equal (bool): True only if all active members resolve identically. Example: True.
         reviewed_at (datetime.datetime): Time of the review decision, UTC. Example: 2026-11-02T03:12:44Z.
-        reviewer (str): Name or id of the reviewer who approved this matched event. Example: auto:1.
+        reviewer (str): Who approved this matched event: auto: and the policy version when it
+            was published automatically, agent: and a model's name when a
+            reviewing model approved it, or skewtape review when a person did.
+            It names the role, never the person.
+             Example: auto:1.
         rule_note (str): Plain-words note on rule differences. Required when resolution_equal is false. Example: Both
             settle Yes if either team scores in the first inning of the game scheduled for 3 Nov 2026..
         schema_version (str): Data schema version for this row. Example: 1.2.0.
@@ -47,7 +68,11 @@ class MatchedEvent:
             until it is sent to rereview and approved again: it then takes the
             time of that approval.
              Example: 2026-11-02T03:12:44Z.
-        resolution_source (None | str | Unset): Source text the event resolves on.
+        resolution_source (None | str | Unset): The source the event resolves on, in a member's own words from its
+            question or rules, as the matcher read them. It is the source named by the member question_canonical was first
+            written from, or, when that member names none, by the first other active member that does. When members name
+            different sources, rule_note and rule_variant_notes say so. Null when no member names one, or when no member
+            whose question and rules_text the data policy ships for this request states those words.
         resolves_at (datetime.datetime | None | Unset): Expected resolution time, UTC. Example: 2026-11-03T10:00:16Z.
         reviewer_notes (str | Unset): The matcher's notes on this event: for each link between its
             members, the code comparison's result and flags; the judge's
@@ -60,6 +85,8 @@ class MatchedEvent:
 
     confidence: float
     event_id: str
+    links: list[MatchedEventLink]
+    matched_after_resolution: bool
     members: list[MatchedEventMember]
     method_version: str
     question_canonical: str
@@ -81,6 +108,13 @@ class MatchedEvent:
         confidence = self.confidence
 
         event_id = self.event_id
+
+        links = []
+        for links_item_data in self.links:
+            links_item = links_item_data.to_dict()
+            links.append(links_item)
+
+        matched_after_resolution = self.matched_after_resolution
 
         members = []
         for members_item_data in self.members:
@@ -141,6 +175,8 @@ class MatchedEvent:
             {
                 "confidence": confidence,
                 "event_id": event_id,
+                "links": links,
+                "matched_after_resolution": matched_after_resolution,
                 "members": members,
                 "method_version": method_version,
                 "question_canonical": question_canonical,
@@ -168,12 +204,22 @@ class MatchedEvent:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.matched_event_link import MatchedEventLink
         from ..models.matched_event_member import MatchedEventMember
 
         d = dict(src_dict)
         confidence = d.pop("confidence")
 
         event_id = d.pop("event_id")
+
+        links = []
+        _links = d.pop("links")
+        for links_item_data in _links:
+            links_item = MatchedEventLink.from_dict(links_item_data)
+
+            links.append(links_item)
+
+        matched_after_resolution = d.pop("matched_after_resolution")
 
         members = []
         _members = d.pop("members")
@@ -257,6 +303,8 @@ class MatchedEvent:
         matched_event = cls(
             confidence=confidence,
             event_id=event_id,
+            links=links,
+            matched_after_resolution=matched_after_resolution,
             members=members,
             method_version=method_version,
             question_canonical=question_canonical,

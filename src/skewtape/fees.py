@@ -27,7 +27,7 @@ JOINED_VENUE, JOINED_SEPARATOR = "polymarket", "|"
 when those rows charge alike and the venue's data does not say which is the
 market's."""
 
-FORMULAS = ("quadratic", "complement", "flat_bps", "min_price", "notional_quadratic", "zero")
+FORMULAS = ("quadratic", "complement", "flat_bps", "min_price", "notional_quadratic", "cent_bucket_bps", "zero")
 ROUNDINGS = ("none", "up", "down", "nearest")
 
 
@@ -169,6 +169,17 @@ def exact_fee(formula: str, params: Mapping[str, int], size_raw: int, notional_r
         return Fraction(
             rate * notional_raw * notional_raw * (size_raw - notional_raw), size_raw * size_raw * MICROS_PER_UNIT
         )
+    if formula == "cent_bucket_bps":
+        # notional x whole basis points of the price's cent bucket i: peak x min(i, 100 - i) / 50,
+        # cut down (Myriad's order book). i is the price in cents, to the nearest cent, a half cent up.
+        if "peak_bps" not in params:
+            raise FeeError("cent_bucket_bps needs peak_bps")
+        peak = params["peak_bps"]
+        if peak < 0:
+            raise FeeError("peak_bps must be >= 0")
+        bucket = (200 * notional_raw + size_raw) // (2 * size_raw)
+        bps = peak * max(min(bucket, 100 - bucket), 0) // 50
+        return Fraction(notional_raw * bps, 10_000)
     if formula == "zero":
         return Fraction(0)
     raise FeeError(f"unknown formula {formula!r}")

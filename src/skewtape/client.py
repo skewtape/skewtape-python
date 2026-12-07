@@ -83,11 +83,13 @@ def _enum(kind: Any, value: str | None) -> Any:
     applies, and the query does not name it."""
     if value is None:
         return UNSET
-    try:
-        return kind(value)
-    except ValueError:
+    # The generated enums keep a value they do not name, so that a response
+    # with a value a later API version added still decodes. A request is
+    # held to the values this version names.
+    if value not in [k.value for k in kind]:
         known = ", ".join(str(k.value) for k in kind)
-        raise ConfigurationError(f"{value!r} is not one of {known}") from None
+        raise ConfigurationError(f"{value!r} is not one of {known}")
+    return kind(value)
 
 
 def _utc_now() -> dt.datetime:
@@ -173,7 +175,20 @@ class Markets(_Accessor):
 class Events(_Accessor):
     """sk.events(min_confidence=..., resolution_equal=..., venue=..., status=...)
     lists matched events; sk.events.get(event_id) reads one. sort is event_id
-    (the default) or published_at; order is asc (the default) or desc."""
+    (the default) or published_at; order is asc (the default) or desc.
+
+    Each link flag is a filter too (same_subject, same_measure,
+    same_comparator, same_threshold, same_day, same_time, same_source,
+    same_outcomes, same_void_rules, same_other_terms): True keeps the events
+    whose every link has the flag true, False those with at least one link
+    where it is false. An event where the flag is not known (None) on a link,
+    and false on none, matches neither, and an event with no link on record
+    matches neither.
+
+    matched_after_resolution=False keeps the events published while a member
+    market was still open, True those first published after every member
+    already had its final word: a backtest that must not use a match nobody
+    had while the markets traded passes False."""
 
     def __call__(
         self,
@@ -182,6 +197,17 @@ class Events(_Accessor):
         resolution_equal: bool | None = None,
         venue: str | None = None,
         status: str | None = None,
+        same_subject: bool | None = None,
+        same_measure: bool | None = None,
+        same_comparator: bool | None = None,
+        same_threshold: bool | None = None,
+        same_day: bool | None = None,
+        same_time: bool | None = None,
+        same_source: bool | None = None,
+        same_outcomes: bool | None = None,
+        same_void_rules: bool | None = None,
+        same_other_terms: bool | None = None,
+        matched_after_resolution: bool | None = None,
         sort: str | None = None,
         order: str | None = None,
         limit: int = 100,
@@ -196,6 +222,17 @@ class Events(_Accessor):
                 resolution_equal=_opt(resolution_equal),
                 venue=_opt(venue),
                 status=st,
+                same_subject=_opt(same_subject),
+                same_measure=_opt(same_measure),
+                same_comparator=_opt(same_comparator),
+                same_threshold=_opt(same_threshold),
+                same_day=_opt(same_day),
+                same_time=_opt(same_time),
+                same_source=_opt(same_source),
+                same_outcomes=_opt(same_outcomes),
+                same_void_rules=_opt(same_void_rules),
+                same_other_terms=_opt(same_other_terms),
+                matched_after_resolution=_opt(matched_after_resolution),
                 sort=sort_,
                 order=order_,
                 limit=limit,
@@ -654,9 +691,11 @@ class Skewtape:
             raise err
 
     def _parse(self, op: Any, response: httpx.Response) -> Any:
-        """The generated parser over a 2xx; a body it cannot read (a value this
-        version does not know, such as a new enum member) is a SkewtapeError
-        with the request id, not a bare ValueError or KeyError."""
+        """The generated parser over a 2xx; a body it cannot read (a field
+        this version needs is missing, or has another type) is a
+        SkewtapeError with the request id, not a bare ValueError or KeyError.
+        An enum value this version does not name is no such body: it is kept
+        as it was sent."""
         request_id = response.headers.get("X-Request-Id")
         try:
             parsed = op._parse_response(client=self._client, response=response)

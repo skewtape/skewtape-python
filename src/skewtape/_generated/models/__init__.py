@@ -49,6 +49,7 @@ from .market_list import MarketList
 from .market_source_kind import MarketSourceKind
 from .market_status import MarketStatus
 from .matched_event import MatchedEvent
+from .matched_event_link import MatchedEventLink
 from .matched_event_list import MatchedEventList
 from .matched_event_member import MatchedEventMember
 from .matched_event_member_outcome_map import MatchedEventMemberOutcomeMap
@@ -127,6 +128,7 @@ __all__ = (
     "MarketSourceKind",
     "MarketStatus",
     "MatchedEvent",
+    "MatchedEventLink",
     "MatchedEventList",
     "MatchedEventMember",
     "MatchedEventMemberOutcomeMap",

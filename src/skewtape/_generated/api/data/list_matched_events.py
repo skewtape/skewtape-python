@@ -21,6 +21,17 @@ def _get_kwargs(
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
     sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -45,6 +56,28 @@ def _get_kwargs(
         json_sort = sort.value
 
     params["sort"] = json_sort
+
+    params["same_subject"] = same_subject
+
+    params["same_measure"] = same_measure
+
+    params["same_comparator"] = same_comparator
+
+    params["same_threshold"] = same_threshold
+
+    params["same_day"] = same_day
+
+    params["same_time"] = same_time
+
+    params["same_source"] = same_source
+
+    params["same_outcomes"] = same_outcomes
+
+    params["same_void_rules"] = same_void_rules
+
+    params["same_other_terms"] = same_other_terms
+
+    params["matched_after_resolution"] = matched_after_resolution
 
     json_order: str | Unset = UNSET
     if not isinstance(order, Unset):
@@ -125,6 +158,17 @@ def sync_detailed(
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
     sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -139,6 +183,19 @@ def sync_detailed(
     active member), status. Free and History keep events whose resolves_at
     is null or at most 30 days in the past. Plans see status approved
     only.
+    Link flags: each event carries links, one per two active members,
+    with ten flags that say what the two markets agree on (same_subject,
+    same_measure, same_comparator, same_threshold, same_day, same_time,
+    same_source, same_outcomes, same_void_rules, same_other_terms). Each
+    flag is also a filter, and any mix of them must all hold: true keeps
+    the events whose every link has the flag true, false those with at
+    least one link where it is false. An event where the flag is null
+    (not known) on a link, and false on none, matches neither true nor
+    false, and an event with no link on record matches neither.
+    matched_after_resolution says whether an event was first published
+    after every member market already had its final word: historical
+    matching makes such events, and a late review can. It is also a
+    filter.
 
     Args:
         min_confidence (float | Unset):
@@ -146,6 +203,17 @@ def sync_detailed(
         venue (str | Unset):
         status (ListMatchedEventsStatus | Unset):
         sort (ListMatchedEventsSort | Unset):  Default: ListMatchedEventsSort.EVENT_ID.
+        same_subject (bool | Unset):
+        same_measure (bool | Unset):
+        same_comparator (bool | Unset):
+        same_threshold (bool | Unset):
+        same_day (bool | Unset):
+        same_time (bool | Unset):
+        same_source (bool | Unset):
+        same_outcomes (bool | Unset):
+        same_void_rules (bool | Unset):
+        same_other_terms (bool | Unset):
+        matched_after_resolution (bool | Unset):
         order (ListMatchedEventsOrder | Unset):  Default: ListMatchedEventsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -164,6 +232,17 @@ def sync_detailed(
         venue=venue,
         status=status,
         sort=sort,
+        same_subject=same_subject,
+        same_measure=same_measure,
+        same_comparator=same_comparator,
+        same_threshold=same_threshold,
+        same_day=same_day,
+        same_time=same_time,
+        same_source=same_source,
+        same_outcomes=same_outcomes,
+        same_void_rules=same_void_rules,
+        same_other_terms=same_other_terms,
+        matched_after_resolution=matched_after_resolution,
         order=order,
         limit=limit,
         cursor=cursor,
@@ -184,6 +263,17 @@ def sync(
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
     sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -198,6 +288,19 @@ def sync(
     active member), status. Free and History keep events whose resolves_at
     is null or at most 30 days in the past. Plans see status approved
     only.
+    Link flags: each event carries links, one per two active members,
+    with ten flags that say what the two markets agree on (same_subject,
+    same_measure, same_comparator, same_threshold, same_day, same_time,
+    same_source, same_outcomes, same_void_rules, same_other_terms). Each
+    flag is also a filter, and any mix of them must all hold: true keeps
+    the events whose every link has the flag true, false those with at
+    least one link where it is false. An event where the flag is null
+    (not known) on a link, and false on none, matches neither true nor
+    false, and an event with no link on record matches neither.
+    matched_after_resolution says whether an event was first published
+    after every member market already had its final word: historical
+    matching makes such events, and a late review can. It is also a
+    filter.
 
     Args:
         min_confidence (float | Unset):
@@ -205,6 +308,17 @@ def sync(
         venue (str | Unset):
         status (ListMatchedEventsStatus | Unset):
         sort (ListMatchedEventsSort | Unset):  Default: ListMatchedEventsSort.EVENT_ID.
+        same_subject (bool | Unset):
+        same_measure (bool | Unset):
+        same_comparator (bool | Unset):
+        same_threshold (bool | Unset):
+        same_day (bool | Unset):
+        same_time (bool | Unset):
+        same_source (bool | Unset):
+        same_outcomes (bool | Unset):
+        same_void_rules (bool | Unset):
+        same_other_terms (bool | Unset):
+        matched_after_resolution (bool | Unset):
         order (ListMatchedEventsOrder | Unset):  Default: ListMatchedEventsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -224,6 +338,17 @@ def sync(
         venue=venue,
         status=status,
         sort=sort,
+        same_subject=same_subject,
+        same_measure=same_measure,
+        same_comparator=same_comparator,
+        same_threshold=same_threshold,
+        same_day=same_day,
+        same_time=same_time,
+        same_source=same_source,
+        same_outcomes=same_outcomes,
+        same_void_rules=same_void_rules,
+        same_other_terms=same_other_terms,
+        matched_after_resolution=matched_after_resolution,
         order=order,
         limit=limit,
         cursor=cursor,
@@ -238,6 +363,17 @@ async def asyncio_detailed(
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
     sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -252,6 +388,19 @@ async def asyncio_detailed(
     active member), status. Free and History keep events whose resolves_at
     is null or at most 30 days in the past. Plans see status approved
     only.
+    Link flags: each event carries links, one per two active members,
+    with ten flags that say what the two markets agree on (same_subject,
+    same_measure, same_comparator, same_threshold, same_day, same_time,
+    same_source, same_outcomes, same_void_rules, same_other_terms). Each
+    flag is also a filter, and any mix of them must all hold: true keeps
+    the events whose every link has the flag true, false those with at
+    least one link where it is false. An event where the flag is null
+    (not known) on a link, and false on none, matches neither true nor
+    false, and an event with no link on record matches neither.
+    matched_after_resolution says whether an event was first published
+    after every member market already had its final word: historical
+    matching makes such events, and a late review can. It is also a
+    filter.
 
     Args:
         min_confidence (float | Unset):
@@ -259,6 +408,17 @@ async def asyncio_detailed(
         venue (str | Unset):
         status (ListMatchedEventsStatus | Unset):
         sort (ListMatchedEventsSort | Unset):  Default: ListMatchedEventsSort.EVENT_ID.
+        same_subject (bool | Unset):
+        same_measure (bool | Unset):
+        same_comparator (bool | Unset):
+        same_threshold (bool | Unset):
+        same_day (bool | Unset):
+        same_time (bool | Unset):
+        same_source (bool | Unset):
+        same_outcomes (bool | Unset):
+        same_void_rules (bool | Unset):
+        same_other_terms (bool | Unset):
+        matched_after_resolution (bool | Unset):
         order (ListMatchedEventsOrder | Unset):  Default: ListMatchedEventsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -277,6 +437,17 @@ async def asyncio_detailed(
         venue=venue,
         status=status,
         sort=sort,
+        same_subject=same_subject,
+        same_measure=same_measure,
+        same_comparator=same_comparator,
+        same_threshold=same_threshold,
+        same_day=same_day,
+        same_time=same_time,
+        same_source=same_source,
+        same_outcomes=same_outcomes,
+        same_void_rules=same_void_rules,
+        same_other_terms=same_other_terms,
+        matched_after_resolution=matched_after_resolution,
         order=order,
         limit=limit,
         cursor=cursor,
@@ -295,6 +466,17 @@ async def asyncio(
     venue: str | Unset = UNSET,
     status: ListMatchedEventsStatus | Unset = UNSET,
     sort: ListMatchedEventsSort | Unset = ListMatchedEventsSort.EVENT_ID,
+    same_subject: bool | Unset = UNSET,
+    same_measure: bool | Unset = UNSET,
+    same_comparator: bool | Unset = UNSET,
+    same_threshold: bool | Unset = UNSET,
+    same_day: bool | Unset = UNSET,
+    same_time: bool | Unset = UNSET,
+    same_source: bool | Unset = UNSET,
+    same_outcomes: bool | Unset = UNSET,
+    same_void_rules: bool | Unset = UNSET,
+    same_other_terms: bool | Unset = UNSET,
+    matched_after_resolution: bool | Unset = UNSET,
     order: ListMatchedEventsOrder | Unset = ListMatchedEventsOrder.ASC,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
@@ -309,6 +491,19 @@ async def asyncio(
     active member), status. Free and History keep events whose resolves_at
     is null or at most 30 days in the past. Plans see status approved
     only.
+    Link flags: each event carries links, one per two active members,
+    with ten flags that say what the two markets agree on (same_subject,
+    same_measure, same_comparator, same_threshold, same_day, same_time,
+    same_source, same_outcomes, same_void_rules, same_other_terms). Each
+    flag is also a filter, and any mix of them must all hold: true keeps
+    the events whose every link has the flag true, false those with at
+    least one link where it is false. An event where the flag is null
+    (not known) on a link, and false on none, matches neither true nor
+    false, and an event with no link on record matches neither.
+    matched_after_resolution says whether an event was first published
+    after every member market already had its final word: historical
+    matching makes such events, and a late review can. It is also a
+    filter.
 
     Args:
         min_confidence (float | Unset):
@@ -316,6 +511,17 @@ async def asyncio(
         venue (str | Unset):
         status (ListMatchedEventsStatus | Unset):
         sort (ListMatchedEventsSort | Unset):  Default: ListMatchedEventsSort.EVENT_ID.
+        same_subject (bool | Unset):
+        same_measure (bool | Unset):
+        same_comparator (bool | Unset):
+        same_threshold (bool | Unset):
+        same_day (bool | Unset):
+        same_time (bool | Unset):
+        same_source (bool | Unset):
+        same_outcomes (bool | Unset):
+        same_void_rules (bool | Unset):
+        same_other_terms (bool | Unset):
+        matched_after_resolution (bool | Unset):
         order (ListMatchedEventsOrder | Unset):  Default: ListMatchedEventsOrder.ASC.
         limit (int | Unset):  Default: 100.
         cursor (str | Unset):
@@ -336,6 +542,17 @@ async def asyncio(
             venue=venue,
             status=status,
             sort=sort,
+            same_subject=same_subject,
+            same_measure=same_measure,
+            same_comparator=same_comparator,
+            same_threshold=same_threshold,
+            same_day=same_day,
+            same_time=same_time,
+            same_source=same_source,
+            same_outcomes=same_outcomes,
+            same_void_rules=same_void_rules,
+            same_other_terms=same_other_terms,
+            matched_after_resolution=matched_after_resolution,
             order=order,
             limit=limit,
             cursor=cursor,

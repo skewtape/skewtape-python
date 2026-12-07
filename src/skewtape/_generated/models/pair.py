@@ -12,6 +12,7 @@ from ..models.pair_status import PairStatus
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.matched_event_link import MatchedEventLink
     from ..models.pair_member import PairMember
 
 
@@ -23,6 +24,18 @@ class Pair:
     """
     Attributes:
         confidence (float): Match confidence from 0 to 1. Example: 0.96.
+        links (list[MatchedEventLink]): The link between the two members, with its ten flags. Empty
+            when no link is on record for the event: a retired event. Added
+            in schema 1.15.0.
+        matched_after_resolution (bool): True when this matched event was first published after every
+            member market already had its final word (resolved or voided):
+            the match was made once the outcomes were known, by historical
+            matching or by a late review. False for an event published while
+            a member was still open. Set once, at first publication, and
+            never moved. A backtest that must not use a match nobody had
+            while the markets traded keeps the events where it is false.
+            Added in schema 1.17.0.
+             Example: False.
         members (list[PairMember]): The two active member markets.
         method_version (str): Version of the matching method used for this pair. Example: judge_v1/policy_1.
         pair_id (str): Identifier of the two-member matched event: the same value as its
@@ -30,7 +43,11 @@ class Pair:
              Example: st_evt_00412.
         resolution_equal (bool): True when member venues would settle the same question the same way. Example: True.
         reviewed_at (datetime.datetime): Time of the review decision, UTC. Example: 2026-11-02T03:12:44Z.
-        reviewer (str): Name or id of the reviewer who approved this pair. Example: auto:1.
+        reviewer (str): Who approved this pair: auto: and the policy version when it
+            was published automatically, agent: and a model's name when a
+            reviewing model approved it, or skewtape review when a person did.
+            It names the role, never the person.
+             Example: auto:1.
         rule_note (str): Plain-words note on rule differences. Required when resolution_equal is false. Example: Both
             settle Yes if either team scores in the first inning of the game scheduled for 3 Nov 2026..
         schema_version (str): Data schema version for this row. Example: 1.2.0.
@@ -53,6 +70,8 @@ class Pair:
     """
 
     confidence: float
+    links: list[MatchedEventLink]
+    matched_after_resolution: bool
     members: list[PairMember]
     method_version: str
     pair_id: str
@@ -69,6 +88,13 @@ class Pair:
 
     def to_dict(self) -> dict[str, Any]:
         confidence = self.confidence
+
+        links = []
+        for links_item_data in self.links:
+            links_item = links_item_data.to_dict()
+            links.append(links_item)
+
+        matched_after_resolution = self.matched_after_resolution
 
         members = []
         for members_item_data in self.members:
@@ -108,6 +134,8 @@ class Pair:
         field_dict.update(
             {
                 "confidence": confidence,
+                "links": links,
+                "matched_after_resolution": matched_after_resolution,
                 "members": members,
                 "method_version": method_version,
                 "pair_id": pair_id,
@@ -129,10 +157,20 @@ class Pair:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.matched_event_link import MatchedEventLink
         from ..models.pair_member import PairMember
 
         d = dict(src_dict)
         confidence = d.pop("confidence")
+
+        links = []
+        _links = d.pop("links")
+        for links_item_data in _links:
+            links_item = MatchedEventLink.from_dict(links_item_data)
+
+            links.append(links_item)
+
+        matched_after_resolution = d.pop("matched_after_resolution")
 
         members = []
         _members = d.pop("members")
@@ -180,6 +218,8 @@ class Pair:
 
         pair = cls(
             confidence=confidence,
+            links=links,
+            matched_after_resolution=matched_after_resolution,
             members=members,
             method_version=method_version,
             pair_id=pair_id,
